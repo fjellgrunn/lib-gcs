@@ -1,6 +1,6 @@
 {
   "name": "@fjell/lib-gcs",
-  "version": "4.4.40",
+  "version": "5.0.0",
   "type": "module",
   "keywords": [
     "library",
@@ -13,7 +13,7 @@
   "license": "Apache-2.0",
   "description": "Google Cloud Storage Library for Fjell",
   "engines": {
-    "node": ">=21"
+    "node": ">=22"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -43,24 +43,24 @@
     "uuid": "^13.0.2"
   },
   "peerDependencies": {
-    "@google-cloud/storage": "^7.x"
+    "@google-cloud/storage": "^9.1.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
     "@eslint/js": "^9.39.4",
     "@fjell/common-config": "^1.1.41",
-    "@google-cloud/storage": "^7.21.0",
+    "@google-cloud/storage": "^9.1.0",
     "@swc/core": "^1.15.43",
     "@tsconfig/recommended": "^1.0.10",
     "@types/node": "^24.13.3",
     "@typescript-eslint/eslint-plugin": "^8.63.0",
     "@typescript-eslint/parser": "^8.63.0",
-    "@vitest/coverage-v8": "^4.1.10",
+    "@vitest/coverage-v8": "4.1.12",
     "concurrently": "^9.2.1",
     "esbuild": "0.28.1",
     "eslint": "^9.39.4",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.10"
+    "vitest": "4.1.12"
   },
   "repository": {
     "type": "git",
