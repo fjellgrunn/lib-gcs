@@ -51,6 +51,9 @@ export async function remove<
       options
     );
 
+    // Do not delete an object whose stored identity could not be verified.
+    if (!existing) return;
+
     // Build path and delete file
     const path = pathBuilder.buildPath(key);
     const bucket = storage.bucket(bucketName);

@@ -110,6 +110,25 @@ describe('create operation', () => {
     expect(mockBucket.file).toHaveBeenCalledWith('test/0.json');
   });
 
+  it('uses a canonical-only nested key, including zero', async () => {
+    const key = { kt: 'test' as const, pk: 0 };
+    const result = await create<TestItem, 'test'>(
+      mockStorage, bucketName, { key, name: 'canonical' }, undefined,
+      pathBuilder, fileProcessor, coordinate, { bucketName, mode: 'full' } as any
+    );
+    expect(result.key).toEqual(key);
+    expect(mockBucket.file).toHaveBeenCalledWith(pathBuilder.buildPath(key));
+  });
+
+  it('rejects contradictory explicit and nested keys before storage access', async () => {
+    await expect(create<TestItem, 'test'>(
+      mockStorage, bucketName, { key: { kt: 'test', pk: 'other' }, name: 'conflict' },
+      { key: { kt: 'test', pk: 0 } }, pathBuilder, fileProcessor, coordinate,
+      { bucketName, mode: 'full' } as any
+    )).rejects.toThrow('identity conflicts');
+    expect(mockStorage.bucket).not.toHaveBeenCalled();
+  });
+
   it('propagates an atomic create precondition failure', async () => {
     const conflict = Object.assign(new Error('precondition failed'), { code: 412 });
     mockFile.save.mockRejectedValueOnce(conflict);

@@ -58,8 +58,9 @@ export async function create<
     // Generate key if not provided
     let key: PriKey<S> | ComKey<S, L1, L2, L3, L4, L5>;
     
-    if (createOptions?.key) {
-      key = createOptions.key;
+    const suppliedKey = createOptions?.key ?? item.key;
+    if (suppliedKey) {
+      key = suppliedKey;
     } else {
       // Generate UUID for pk if not provided
       const pk = (item.pk ?? uuidv4()) as string | number;
@@ -79,6 +80,11 @@ export async function create<
     }
 
     validateKey(key, coordinate);
+    if (createOptions?.locations?.length) {
+      canonicalIdentity({ loc: createOptions.locations }, key as any);
+    } else if (createOptions?.locations && 'loc' in key) {
+      throw new Error('Item identity conflicts with its GCS object key');
+    }
     const fullItem = canonicalIdentity(item, key as any) as unknown as V;
 
     // Serialize item
