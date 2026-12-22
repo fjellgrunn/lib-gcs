@@ -12,7 +12,7 @@ function sameIdentifier(a: unknown, b: unknown): boolean {
     (typeof b === 'number' && Number.isFinite(b) && typeof a === 'string' && String(b) === a);
 }
 function sameLocations(a: Key['loc'], b: Key['loc']): boolean {
-  if (a === undefined || b === undefined) return a === b;
+  if (a === void 0 || b === void 0) return a === b;
   return Array.isArray(a) && Array.isArray(b) && a.length === b.length &&
     a.every((loc, i) => !!loc && !!b[i] && loc.kt === b[i].kt && sameIdentifier(loc.lk, b[i].lk));
 }
@@ -26,18 +26,18 @@ export function canonicalIdentity<T>(item: T, pathKey: Key): T {
   const stored: Key = value.key ?? {
     kt: value.kt ?? pathKey.kt,
     pk: value.pk ?? pathKey.pk,
-    ...(value.loc !== undefined ? { loc: value.loc } : pathKey.loc !== undefined ? { loc: pathKey.loc } : {})
+    ...(value.loc !== void 0 ? { loc: value.loc } : pathKey.loc !== void 0 ? { loc: pathKey.loc } : {})
   };
   if (!sameKey(stored, pathKey) ||
-      (value.kt !== undefined && value.kt !== stored.kt) ||
-      (value.pk !== undefined && !sameIdentifier(value.pk, stored.pk)) ||
-      (value.loc !== undefined && !sameLocations(value.loc, stored.loc))) throw new IdentityConflictError();
+      (value.kt !== void 0 && value.kt !== stored.kt) ||
+      (value.pk !== void 0 && !sameIdentifier(value.pk, stored.pk)) ||
+      (value.loc !== void 0 && !sameLocations(value.loc, stored.loc))) throw new IdentityConflictError();
   return { ...value, key: stored, kt: stored.kt, pk: stored.pk,
-    ...(stored.loc !== undefined ? { loc: stored.loc } : {}) };
+    ...(stored.loc !== void 0 ? { loc: stored.loc } : {}) };
 }
 
 export function assertUpdateIdentity(item: unknown, key: Key): void {
   const value = item as any;
-  if (value?.key !== undefined && !sameKey(value.key, key)) throw new IdentityConflictError();
-  if (value?.loc !== undefined && !sameLocations(value.loc, key.loc)) throw new IdentityConflictError();
+  if (value?.key !== void 0 && !sameKey(value.key, key)) throw new IdentityConflictError();
+  if (value?.loc !== void 0 && !sameLocations(value.loc, key.loc)) throw new IdentityConflictError();
 }

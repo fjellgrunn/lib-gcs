@@ -1,13 +1,13 @@
 import { Storage } from '@google-cloud/storage';
 import { ComKey, Coordinate, UpdateOptions as CoreUpdateOptions, Item, PriKey } from '@fjell/types';
 import { NotFoundError } from '@fjell/core';
-import { PathBuilder } from '../PathBuilder';
-import { FileProcessor } from '../FileProcessor';
-import { Options } from '../Options';
-import { get } from './get';
-import GCSLogger from '../logger';
+import { PathBuilder } from '../PathBuilder.js';
+import { FileProcessor } from '../FileProcessor.js';
+import { Options } from '../Options.js';
+import { get } from './get.js';
+import GCSLogger from '../logger.js';
 import deepmerge from 'deepmerge';
-import { assertUpdateIdentity, canonicalIdentity } from '../identity';
+import { assertUpdateIdentity, canonicalIdentity } from '../identity.js';
 
 const logger = GCSLogger.get('ops', 'update');
 
@@ -134,7 +134,7 @@ export async function update<
 
     const persistedKey = (existing as any).key;
     updated = { ...updated, key: persistedKey, kt: persistedKey.kt, pk: persistedKey.pk,
-      ...(persistedKey.loc !== undefined ? { loc: persistedKey.loc } : {}) } as V;
+      ...(persistedKey.loc !== void 0 ? { loc: persistedKey.loc } : {}) } as V;
     updated = canonicalIdentity(updated, key as any);
     logger.default('Merged item', { mergeStrategy });
 

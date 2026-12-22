@@ -1,3 +1,3 @@
-export * from './itemValidator';
-export * from './configValidator';
+export * from './itemValidator.js';
+export * from './configValidator.js';
 

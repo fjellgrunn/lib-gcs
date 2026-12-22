@@ -1,5 +1,5 @@
 import { Coordinate, Item } from "@fjell/types";
-import GCSLogger from './logger';
+import GCSLogger from './logger.js';
 
 const logger = GCSLogger.get('FileProcessor');
 

@@ -1,12 +1,12 @@
 import { Storage } from '@google-cloud/storage';
 import { ComKey, Item, PriKey } from '@fjell/types';
-import { PathBuilder } from '../../PathBuilder';
-import { FileProcessor } from '../../FileProcessor';
-import { FileReference, UploadFileOptions } from '../../types/Files';
-import { Options } from '../../Options';
-import { get } from '../get';
-import { update } from '../update';
-import GCSLogger from '../../logger';
+import { PathBuilder } from '../../PathBuilder.js';
+import { FileProcessor } from '../../FileProcessor.js';
+import { FileReference, UploadFileOptions } from '../../types/Files.js';
+import { Options } from '../../Options.js';
+import { get } from '../get.js';
+import { update } from '../update.js';
+import GCSLogger from '../../logger.js';
 import { createHash } from 'crypto';
 
 const logger = GCSLogger.get('ops', 'files', 'uploadFile');

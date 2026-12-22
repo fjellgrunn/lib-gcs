@@ -36,6 +36,26 @@ describe('all operation', () => {
     fileProcessor = new FileProcessor();
   });
 
+  it('uses exact prefixes and ignores attachments and invalid shard paths', async () => {
+    pathBuilder = new PathBuilder({ bucketName, directoryPaths: ['test'], keySharding: { enabled: true, levels: 2 } });
+    const item = { kt: 'test', pk: 'abc', name: 'real', value: 1 };
+    const file = (name: string, value: any) => ({ name, download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(value))]) });
+    const real = file(pathBuilder.buildPath({ kt: 'test', pk: 'abc' }), item);
+    const other = [file('testing/abc.json', item), file('test/a/ab/abc/_files/x.json', item), file('test/z/zz/abc.json', item)];
+    mockBucket.getFiles.mockResolvedValue([[real, ...other]]);
+    const result = await all<TestItem, 'test'>(mockStorage, bucketName, undefined, undefined, pathBuilder, fileProcessor, coordinate, { bucketName, mode: 'full' } as any);
+    expect(mockBucket.getFiles).toHaveBeenCalledWith({ prefix: 'test/' });
+    expect(result.items.map(value => value.pk)).toEqual(['abc']);
+    other.forEach(value => expect(value.download).not.toHaveBeenCalled());
+  });
+
+  it('surfaces conflicting identity in a direct record', async () => {
+    const name = pathBuilder.buildPath({ kt: 'test', pk: 'abc' });
+    const item = { kt: 'test', pk: 'different', name: 'conflict', value: 1 };
+    mockBucket.getFiles.mockResolvedValue([[{ name, download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(item))]) }]]);
+    await expect(all<TestItem, 'test'>(mockStorage, bucketName, undefined, undefined, pathBuilder, fileProcessor, coordinate, { bucketName, mode: 'full' } as any)).rejects.toThrow('Stored identity conflicts with object path');
+  });
+
   it('should get all items from bucket', async () => {
     const item1: TestItem = { kt: 'test', pk: 'test-1', name: 'Item 1', value: 1 };
     const item2: TestItem = { kt: 'test', pk: 'test-2', name: 'Item 2', value: 2 };

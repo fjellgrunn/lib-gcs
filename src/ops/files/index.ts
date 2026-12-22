@@ -1,6 +1,6 @@
-export * from './uploadFile';
-export * from './downloadFile';
-export * from './deleteFile';
-export * from './listFiles';
-export * from './getSignedUrl';
+export * from './uploadFile.js';
+export * from './downloadFile.js';
+export * from './deleteFile.js';
+export * from './listFiles.js';
+export * from './getSignedUrl.js';
 

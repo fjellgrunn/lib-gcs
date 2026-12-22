@@ -1,8 +1,8 @@
 import { Coordinate, Item, ItemTypeArray } from "@fjell/types";
 import { createCoordinate } from "@fjell/core";
 import * as Library from '@fjell/lib';
-import { createOptions, Options } from './Options';
-import GCSLogger from './logger';
+import { createOptions, Options } from './Options.js';
+import GCSLogger from './logger.js';
 
 const logger = GCSLogger.get('Definition');
 

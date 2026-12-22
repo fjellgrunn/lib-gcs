@@ -1,2 +1,2 @@
-export { createPrimaryGCSLibrary } from './GCSLibrary';
+export { createPrimaryGCSLibrary } from './GCSLibrary.js';
 

@@ -2,13 +2,13 @@ import * as Library from '@fjell/lib';
 import { Coordinate, Item, ItemTypeArray } from "@fjell/types";
 import { Registry } from '@fjell/lib';
 import { Storage } from '@google-cloud/storage';
-import { Options } from './Options';
-import { createDefinition } from './Definition';
-import { createOperations } from './Operations';
-import { createFileOperations, FileOperations } from './FileOperations';
-import { PathBuilder } from './PathBuilder';
-import { FileProcessor } from './FileProcessor';
-import GCSLogger from './logger';
+import { Options } from './Options.js';
+import { createDefinition } from './Definition.js';
+import { createOperations } from './Operations.js';
+import { createFileOperations, FileOperations } from './FileOperations.js';
+import { PathBuilder } from './PathBuilder.js';
+import { FileProcessor } from './FileProcessor.js';
+import GCSLogger from './logger.js';
 
 const logger = GCSLogger.get('GCSLibrary');
 

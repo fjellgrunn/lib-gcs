@@ -1,10 +1,10 @@
 import { Storage } from '@google-cloud/storage';
 import { ComKey, Item, PriKey } from '@fjell/types';
 import { NotFoundError } from '@fjell/core';
-import { PathBuilder } from '../../PathBuilder';
-import { SignedUrlOptions } from '../../types/Files';
-import { Options } from '../../Options';
-import GCSLogger from '../../logger';
+import { PathBuilder } from '../../PathBuilder.js';
+import { SignedUrlOptions } from '../../types/Files.js';
+import { Options } from '../../Options.js';
+import GCSLogger from '../../logger.js';
 
 const logger = GCSLogger.get('ops', 'files', 'getSignedUrl');
 

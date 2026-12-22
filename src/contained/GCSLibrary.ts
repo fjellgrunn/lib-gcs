@@ -1,8 +1,8 @@
 import { Item, ItemTypeArray } from "@fjell/types";
 import * as Library from '@fjell/lib';
 import { Storage } from '@google-cloud/storage';
-import { createGCSLibrary, GCSLibrary } from '../GCSLibrary';
-import GCSLogger from '../logger';
+import { createGCSLibrary, GCSLibrary } from '../GCSLibrary.js';
+import GCSLogger from '../logger.js';
 
 const logger = GCSLogger.get('contained', 'GCSLibrary');
 

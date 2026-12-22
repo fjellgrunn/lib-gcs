@@ -1,11 +1,11 @@
 import { Storage } from '@google-cloud/storage';
 import { ComKey, Coordinate, Item, PriKey } from '@fjell/types';
-import { PathBuilder } from '../PathBuilder';
-import { FileProcessor } from '../FileProcessor';
-import { Options } from '../Options';
-import GCSLogger from '../logger';
-import { canonicalIdentity } from '../identity';
-import { validateKey } from '../validation/itemValidator';
+import { PathBuilder } from '../PathBuilder.js';
+import { FileProcessor } from '../FileProcessor.js';
+import { Options } from '../Options.js';
+import GCSLogger from '../logger.js';
+import { canonicalIdentity } from '../identity.js';
+import { validateKey } from '../validation/itemValidator.js';
 
 const logger = GCSLogger.get('ops', 'get');
 
