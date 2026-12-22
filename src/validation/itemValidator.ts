@@ -32,7 +32,7 @@ export function validateItem<
   }
 
   // Validate required fields
-  if (!item.kt || !item.pk) {
+  if (!item.kt || item.pk == null || item.pk === '') {
     throw new ValidationError(
       'Item must have kt and pk properties',
       ['kt', 'pk'],
@@ -72,7 +72,7 @@ export function validateKey(
   }
 
   // Validate pk
-  if (!key.pk || key.pk === '') {
+  if (key.pk == null || key.pk === '') {
     throw new ValidationError(
       'Key pk cannot be empty',
       ['pk'],
@@ -141,7 +141,7 @@ export function validateLocations(
   // Validate each location has kt and lk
   for (let i = 0; i < locArray.length; i++) {
     const location = locArray[i];
-    if (!location.kt || !location.lk) {
+    if (!location.kt || location.lk == null || location.lk === '') {
       throw new ValidationError(
         `Location at index ${i} is missing kt or lk`,
         ['kt', 'lk'],
