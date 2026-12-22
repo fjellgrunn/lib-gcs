@@ -154,9 +154,18 @@ export function validateLocations(
         'Each location must have both kt and lk properties'
       );
     }
-    if (location.kt !== coordinate.kta[coordinate.kta.length - 1 - i] || /[\/\\\0]/.test(String(location.lk))) {
+    if (/[\/\\\0]/.test(String(location.lk))) {
       throw new ValidationError('Location does not match coordinate or contains invalid characters', ['loc'], 'Provide a valid location');
     }
+  }
+
+  // The public library uses nearest-parent-first; older direct operations also
+  // accepted root-first. PathBuilder preserves the supplied order, so do not
+  // reorder either form and accidentally redirect existing objects.
+  const nearestFirst = locArray.every((location, i) => location.kt === coordinate.kta[i + 1]);
+  const rootFirst = locArray.every((location, i) => location.kt === coordinate.kta[coordinate.kta.length - 1 - i]);
+  if (!nearestFirst && !rootFirst) {
+    throw new ValidationError('Location does not match coordinate or contains invalid characters', ['loc'], 'Provide a valid location');
   }
 
   logger.default('Locations validation passed');

@@ -124,6 +124,14 @@ describe('itemValidator', () => {
   });
 
   describe('validateLocations', () => {
+    it('preserves both established location orders but rejects mixed hierarchy', () => {
+      const coordinate = createCoordinate(['reply', 'comment', 'post', 'site']);
+      const nearest = [{ kt: 'comment', lk: 'c' }, { kt: 'post', lk: 'p' }, { kt: 'site', lk: 's' }];
+      expect(() => validateLocations(nearest as any, coordinate)).not.toThrow();
+      expect(() => validateLocations([...nearest].reverse() as any, coordinate)).not.toThrow();
+      expect(() => validateLocations([nearest[1], nearest[0], nearest[2]] as any, coordinate)).toThrow(ValidationError);
+    });
+
     it('should pass for valid locations', () => {
       const coordinate = createCoordinate(['comment', 'post']);
       const locations = [{ kt: 'post' as const, lk: 'post-123' }];
