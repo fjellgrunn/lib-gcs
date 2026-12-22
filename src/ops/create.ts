@@ -1,9 +1,9 @@
 import { Storage } from '@google-cloud/storage';
 import { ComKey, Coordinate, Item, LocKeyArray, PriKey } from '@fjell/types';
-import { PathBuilder } from '../PathBuilder';
-import { FileProcessor } from '../FileProcessor';
-import { Options } from '../Options';
-import GCSLogger from '../logger';
+import { PathBuilder } from '../PathBuilder.js';
+import { FileProcessor } from '../FileProcessor.js';
+import { Options } from '../Options.js';
+import GCSLogger from '../logger.js';
 import { v4 as uuidv4 } from 'uuid';
 
 const logger = GCSLogger.get('ops', 'create');

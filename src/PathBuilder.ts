@@ -1,6 +1,6 @@
 import { ComKey, PriKey } from '@fjell/types';
 import { isComKey } from '@fjell/core';
-import GCSLogger from './logger';
+import GCSLogger from './logger.js';
 
 const logger = GCSLogger.get('PathBuilder');
 

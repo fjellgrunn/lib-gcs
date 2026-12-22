@@ -1,11 +1,11 @@
 import { AllOptions, ComKey, FindOperationResult, Item, ItemQuery, LocKeyArray, PriKey } from "@fjell/types";
 import { Storage } from '@google-cloud/storage';
 import * as Library from '@fjell/lib';
-import { Definition } from './Definition';
-import { PathBuilder } from './PathBuilder';
-import { FileProcessor } from './FileProcessor';
-import * as ops from './ops';
-import GCSLogger from './logger';
+import { Definition } from './Definition.js';
+import { PathBuilder } from './PathBuilder.js';
+import { FileProcessor } from './FileProcessor.js';
+import * as ops from './ops/index.js';
+import GCSLogger from './logger.js';
 import { Registry } from '@fjell/lib';
 
 const logger = GCSLogger.get('Operations');

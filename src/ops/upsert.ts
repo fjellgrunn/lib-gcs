@@ -1,13 +1,13 @@
 import { Storage } from '@google-cloud/storage';
 import { ComKey, Coordinate, Item, LocKeyArray, PriKey, UpdateOptions } from '@fjell/types';
 import { NotFoundError } from '@fjell/core';
-import { PathBuilder } from '../PathBuilder';
-import { FileProcessor } from '../FileProcessor';
-import { Options } from '../Options';
-import { get } from './get';
-import { create, CreateOptions } from './create';
-import { update } from './update';
-import GCSLogger from '../logger';
+import { PathBuilder } from '../PathBuilder.js';
+import { FileProcessor } from '../FileProcessor.js';
+import { Options } from '../Options.js';
+import { get } from './get.js';
+import { create, CreateOptions } from './create.js';
+import { update } from './update.js';
+import GCSLogger from '../logger.js';
 
 const logger = GCSLogger.get('ops', 'upsert');
 
