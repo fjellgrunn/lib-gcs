@@ -67,7 +67,7 @@ describe('Contained Items - get operation', () => {
       { bucketName, mode: 'full' } as any
     );
 
-    expect(result).toEqual(item);
+    expect(result).toEqual({ ...item, key });
     expect(mockBucket.file).toHaveBeenCalled();
     
     // Verify path includes location hierarchy
@@ -112,7 +112,7 @@ describe('Contained Items - get operation', () => {
       { bucketName, mode: 'full' } as any
     );
 
-    expect(result).toEqual(item);
+    expect(result).toEqual({ ...item, key });
     
     // Verify path includes full location hierarchy
     const calledPath = mockBucket.file.mock.calls[0][0];

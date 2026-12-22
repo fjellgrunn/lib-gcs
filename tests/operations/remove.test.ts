@@ -59,7 +59,7 @@ describe('remove operation', () => {
       { bucketName, mode: 'full' } as any
     );
 
-    expect(result).toEqual(item);
+    expect(result).toEqual({ ...item, key });
     expect(mockFile.delete).toHaveBeenCalled();
   });
 

@@ -56,6 +56,13 @@ describe('all operation', () => {
     await expect(all<TestItem, 'test'>(mockStorage, bucketName, undefined, undefined, pathBuilder, fileProcessor, coordinate, { bucketName, mode: 'full' } as any)).rejects.toThrow('Stored identity conflicts with object path');
   });
 
+  it('surfaces a conflicting nested key even when the legacy fields match the path', async () => {
+    const name = pathBuilder.buildPath({ kt: 'test', pk: 'abc' });
+    const item = { kt: 'test', pk: 'abc', key: { kt: 'test', pk: 'different' }, name: 'conflict', value: 1 };
+    mockBucket.getFiles.mockResolvedValue([[{ name, download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(item))]) }]]);
+    await expect(all<TestItem, 'test'>(mockStorage, bucketName, undefined, undefined, pathBuilder, fileProcessor, coordinate, { bucketName, mode: 'full' } as any)).rejects.toThrow('Stored identity conflicts with object path');
+  });
+
   it('should get all items from bucket', async () => {
     const item1: TestItem = { kt: 'test', pk: 'test-1', name: 'Item 1', value: 1 };
     const item2: TestItem = { kt: 'test', pk: 'test-2', name: 'Item 2', value: 2 };
@@ -97,8 +104,8 @@ describe('all operation', () => {
       { kt: 'test', pk: '3', name: 'Item 3', value: 3 }
     ];
 
-    const mockFiles = items.map((item, i) => ({
-      name: `test/test-${i}.json`,
+    const mockFiles = items.map((item) => ({
+      name: pathBuilder.buildPath({ kt: 'test', pk: item.pk }),
       download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(item))])
     }));
 
@@ -126,8 +133,8 @@ describe('all operation', () => {
       { kt: 'test', pk: '3', name: 'Item 3', value: 3 }
     ];
 
-    const mockFiles = items.map((item, i) => ({
-      name: `test/test-${i}.json`,
+    const mockFiles = items.map((item) => ({
+      name: pathBuilder.buildPath({ kt: 'test', pk: item.pk }),
       download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(item))])
     }));
 
