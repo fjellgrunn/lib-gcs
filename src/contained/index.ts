@@ -1,2 +1,2 @@
-export { createContainedGCSLibrary, createContainedGCSLibrary2 } from './GCSLibrary';
+export { createContainedGCSLibrary, createContainedGCSLibrary2 } from './GCSLibrary.js';
 

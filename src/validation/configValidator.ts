@@ -1,6 +1,6 @@
 import { Storage } from '@google-cloud/storage';
 import { BusinessLogicError, ValidationError } from '@fjell/core';
-import GCSLogger from '../logger';
+import GCSLogger from '../logger.js';
 
 const logger = GCSLogger.get('validation', 'configValidator');
 

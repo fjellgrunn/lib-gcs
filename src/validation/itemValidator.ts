@@ -1,6 +1,6 @@
 import { ComKey, Coordinate, Item, LocKeyArray, PriKey } from '@fjell/types';
 import { isComKey, isPriKey, ValidationError } from '@fjell/core';
-import GCSLogger from '../logger';
+import GCSLogger from '../logger.js';
 
 const logger = GCSLogger.get('validation', 'itemValidator');
 

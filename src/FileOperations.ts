@@ -1,11 +1,11 @@
 import { ComKey, Coordinate, Item, PriKey } from "@fjell/types";
 import { Storage } from '@google-cloud/storage';
-import { PathBuilder } from './PathBuilder';
-import { FileProcessor } from './FileProcessor';
-import { Options } from './Options';
-import { FileReference, SignedUrlOptions, UploadFileOptions } from './types/Files';
-import * as fileOps from './ops/files';
-import GCSLogger from './logger';
+import { PathBuilder } from './PathBuilder.js';
+import { FileProcessor } from './FileProcessor.js';
+import { Options } from './Options.js';
+import { FileReference, SignedUrlOptions, UploadFileOptions } from './types/Files.js';
+import * as fileOps from './ops/files/index.js';
+import GCSLogger from './logger.js';
 
 const logger = GCSLogger.get('FileOperations');
 

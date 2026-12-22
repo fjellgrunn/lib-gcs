@@ -1,9 +1,9 @@
 import { Storage } from '@google-cloud/storage';
 import { AllOperationResult, AllOptions, CompoundCondition, Condition, Coordinate, Item, ItemQuery, LocKeyArray, OrderBy } from '@fjell/types';
-import { PathBuilder } from '../PathBuilder';
-import { FileProcessor } from '../FileProcessor';
-import { Options } from '../Options';
-import GCSLogger from '../logger';
+import { PathBuilder } from '../PathBuilder.js';
+import { FileProcessor } from '../FileProcessor.js';
+import { Options } from '../Options.js';
+import GCSLogger from '../logger.js';
 
 const logger = GCSLogger.get('ops', 'all');
 
