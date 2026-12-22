@@ -57,6 +57,7 @@ describe('create operation', () => {
 
     expect(result.kt).toBe('test');
     expect(result.pk).toBe('test-456');
+    expect(result.key).toEqual(key);
     expect(result.name).toBe('New Item');
     expect(mockFile.save).toHaveBeenCalled();
   });
@@ -99,6 +100,25 @@ describe('create operation', () => {
     expect(result.name).toBe('Has PK');
   });
 
+  it('preserves zero as the primary and canonical nested key', async () => {
+    const result = await create<TestItem, 'test'>(
+      mockStorage, bucketName, { pk: 0, name: 'zero' }, undefined,
+      pathBuilder, fileProcessor, coordinate, { bucketName, mode: 'full' } as any
+    );
+    expect(result.pk).toBe(0);
+    expect(result.key).toEqual({ kt: 'test', pk: 0 });
+    expect(mockBucket.file).toHaveBeenCalledWith('test/0.json');
+  });
+
+  it('propagates an atomic create precondition failure', async () => {
+    const conflict = Object.assign(new Error('precondition failed'), { code: 412 });
+    mockFile.save.mockRejectedValueOnce(conflict);
+    await expect(create<TestItem, 'test'>(
+      mockStorage, bucketName, { name: 'duplicate' }, { key: { kt: 'test', pk: 'same' } },
+      pathBuilder, fileProcessor, coordinate, { bucketName, mode: 'full' } as any
+    )).rejects.toBe(conflict);
+  });
+
   it('should throw error in files-only mode', async () => {
     const item: Partial<TestItem> = { name: 'New Item' };
 
@@ -133,6 +153,8 @@ describe('create operation', () => {
 
     const saveCall = mockFile.save.mock.calls[0];
     expect(saveCall[1]).toEqual({
+      resumable: false,
+      preconditionOpts: { ifGenerationMatch: 0 },
       contentType: 'application/json',
       metadata: { contentType: 'application/json' }
     });

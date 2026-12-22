@@ -60,7 +60,7 @@ export async function create<
       key = createOptions.key;
     } else {
       // Generate UUID for pk if not provided
-      const pk = (item.pk || uuidv4()) as string | number;
+      const pk = (item.pk ?? uuidv4()) as string | number;
       const kt = coordinate.kta[0] as S;
       
       if (createOptions?.locations && createOptions.locations.length > 0) {
@@ -79,6 +79,7 @@ export async function create<
     // Merge item with key data
     const fullItem = {
       ...item,
+      key,
       kt: key.kt,
       pk: key.pk,
       ...('loc' in key ? { loc: key.loc } : {})
@@ -97,6 +98,8 @@ export async function create<
     const file = bucket.file(path);
     
     await file.save(buffer, {
+      resumable: false,
+      preconditionOpts: { ifGenerationMatch: 0 },
       contentType: 'application/json',
       metadata: {
         contentType: 'application/json'
