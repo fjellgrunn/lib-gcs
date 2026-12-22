@@ -46,8 +46,8 @@ describe('Query Filters and Sorting', () => {
       { kt: 'test', pk: '3', name: 'Item 3', value: 3, category: 'A' }
     ];
 
-    const mockFiles = items.map((item, i) => ({
-      name: `test/test-${i}.json`,
+    const mockFiles = items.map((item) => ({
+      name: pathBuilder.buildPath({ kt: 'test', pk: item.pk }),
       download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(item))])
     }));
 
@@ -77,8 +77,8 @@ describe('Query Filters and Sorting', () => {
       { kt: 'test', pk: '3', name: 'B', value: 2 }
     ];
 
-    const mockFiles = items.map((item, i) => ({
-      name: `test/test-${i}.json`,
+    const mockFiles = items.map((item) => ({
+      name: pathBuilder.buildPath({ kt: 'test', pk: item.pk }),
       download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(item))])
     }));
 
@@ -108,8 +108,8 @@ describe('Query Filters and Sorting', () => {
       { kt: 'test', pk: '3', name: 'C', value: 3 }
     ];
 
-    const mockFiles = items.map((item, i) => ({
-      name: `test/test-${i}.json`,
+    const mockFiles = items.map((item) => ({
+      name: pathBuilder.buildPath({ kt: 'test', pk: item.pk }),
       download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(item))])
     }));
 
@@ -141,8 +141,8 @@ describe('Query Filters and Sorting', () => {
       { kt: 'test', pk: '5', name: 'E', value: 5, category: 'X' }
     ];
 
-    const mockFiles = items.map((item, i) => ({
-      name: `test/test-${i}.json`,
+    const mockFiles = items.map((item) => ({
+      name: pathBuilder.buildPath({ kt: 'test', pk: item.pk }),
       download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(item))])
     }));
 
@@ -182,8 +182,8 @@ describe('Query Filters and Sorting', () => {
       { kt: 'test', pk: '4', name: 'D', value: 4, category: 'X' }
     ];
 
-    const mockFiles = items.map((item, i) => ({
-      name: `test/test-${i}.json`,
+    const mockFiles = items.map((item) => ({
+      name: pathBuilder.buildPath({ kt: 'test', pk: item.pk }),
       download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(item))])
     }));
 
@@ -229,8 +229,8 @@ describe('Query Filters and Sorting', () => {
       { kt: 'test', pk: '3', name: 'C', value: 3, status: 'archived', tags: ['tech'] }
     ];
 
-    const mockFiles = items.map((item, i) => ({
-      name: `test/test-${i}.json`,
+    const mockFiles = items.map((item) => ({
+      name: pathBuilder.buildPath({ kt: 'test', pk: item.pk }),
       download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(item))])
     }));
 
@@ -267,8 +267,8 @@ describe('Query Filters and Sorting', () => {
       { kt: 'test', pk: '3', name: 'C', value: 3, status: 'archived' }
     ];
 
-    const mockFiles = items.map((item, i) => ({
-      name: `test/test-${i}.json`,
+    const mockFiles = items.map((item) => ({
+      name: pathBuilder.buildPath({ kt: 'test', pk: item.pk }),
       download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(item))])
     }));
 
@@ -304,8 +304,8 @@ describe('Query Filters and Sorting', () => {
       { kt: 'test', pk: '3', name: 'C', value: 3, category: 'A' }
     ];
 
-    const mockFiles = items.map((item, i) => ({
-      name: `test/test-${i}.json`,
+    const mockFiles = items.map((item) => ({
+      name: pathBuilder.buildPath({ kt: 'test', pk: item.pk }),
       download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(item))])
     }));
 

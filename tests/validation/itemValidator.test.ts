@@ -3,6 +3,23 @@ import { describe, expect, it } from 'vitest';
 import { validateItem, validateKey, validateLocations } from '../../src/validation/itemValidator';
 
 describe('itemValidator', () => {
+  it.each([NaN, Infinity, -Infinity, {}, true, '', null, undefined])(
+    'rejects invalid identifiers in item, key and location: %s', (value) => {
+      const primary = createCoordinate(['user']);
+      const contained = createCoordinate(['comment', 'post']);
+      expect(() => validateItem({ kt: 'user', pk: value } as any, primary)).toThrow(ValidationError);
+      expect(() => validateKey({ kt: 'user', pk: value } as any, primary)).toThrow(ValidationError);
+      expect(() => validateLocations([{ kt: 'post', lk: value }] as any, contained)).toThrow(ValidationError);
+    }
+  );
+  it('accepts numeric zero for item, key and location identifiers', () => {
+    expect(() => validateItem({ kt: 'user', pk: 0 }, createCoordinate(['user']))).not.toThrow();
+    const primaryCoordinate = createCoordinate(['user']);
+    const containedCoordinate = createCoordinate(['comment', 'post']);
+    expect(() => validateKey({ kt: 'user', pk: 0 }, primaryCoordinate as any)).not.toThrow();
+    expect(() => validateLocations([{ kt: 'post', lk: 0 }] as any, containedCoordinate as any)).not.toThrow();
+  });
+
   describe('validateItem', () => {
     it('should pass for valid item', () => {
       const coordinate = createCoordinate(['user']);
@@ -107,6 +124,14 @@ describe('itemValidator', () => {
   });
 
   describe('validateLocations', () => {
+    it('preserves both established location orders but rejects mixed hierarchy', () => {
+      const coordinate = createCoordinate(['reply', 'comment', 'post', 'site']);
+      const nearest = [{ kt: 'comment', lk: 'c' }, { kt: 'post', lk: 'p' }, { kt: 'site', lk: 's' }];
+      expect(() => validateLocations(nearest as any, coordinate)).not.toThrow();
+      expect(() => validateLocations([...nearest].reverse() as any, coordinate)).not.toThrow();
+      expect(() => validateLocations([nearest[1], nearest[0], nearest[2]] as any, coordinate)).toThrow(ValidationError);
+    });
+
     it('should pass for valid locations', () => {
       const coordinate = createCoordinate(['comment', 'post']);
       const locations = [{ kt: 'post' as const, lk: 'post-123' }];

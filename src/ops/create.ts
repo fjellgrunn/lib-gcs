@@ -5,6 +5,8 @@ import { FileProcessor } from '../FileProcessor.js';
 import { Options } from '../Options.js';
 import GCSLogger from '../logger.js';
 import { v4 as uuidv4 } from 'uuid';
+import { canonicalIdentity } from '../identity.js';
+import { validateKey } from '../validation/itemValidator.js';
 
 const logger = GCSLogger.get('ops', 'create');
 
@@ -56,11 +58,12 @@ export async function create<
     // Generate key if not provided
     let key: PriKey<S> | ComKey<S, L1, L2, L3, L4, L5>;
     
-    if (createOptions?.key) {
-      key = createOptions.key;
+    const suppliedKey = createOptions?.key ?? item.key;
+    if (suppliedKey) {
+      key = suppliedKey;
     } else {
       // Generate UUID for pk if not provided
-      const pk = (item.pk || uuidv4()) as string | number;
+      const pk = (item.pk ?? uuidv4()) as string | number;
       const kt = coordinate.kta[0] as S;
       
       if (createOptions?.locations && createOptions.locations.length > 0) {
@@ -76,13 +79,13 @@ export async function create<
       }
     }
 
-    // Merge item with key data
-    const fullItem = {
-      ...item,
-      kt: key.kt,
-      pk: key.pk,
-      ...('loc' in key ? { loc: key.loc } : {})
-    } as unknown as V;
+    validateKey(key, coordinate);
+    if (createOptions?.locations?.length) {
+      canonicalIdentity({ loc: createOptions.locations }, key as any);
+    } else if (createOptions?.locations && 'loc' in key) {
+      throw new Error('Item identity conflicts with its GCS object key');
+    }
+    const fullItem = canonicalIdentity(item, key as any) as unknown as V;
 
     // Serialize item
     const buffer = fileProcessor.serializeToBuffer(fullItem);
@@ -97,6 +100,8 @@ export async function create<
     const file = bucket.file(path);
     
     await file.save(buffer, {
+      resumable: false,
+      preconditionOpts: { ifGenerationMatch: 0 },
       contentType: 'application/json',
       metadata: {
         contentType: 'application/json'

@@ -4,6 +4,11 @@ import GCSLogger from '../logger.js';
 
 const logger = GCSLogger.get('validation', 'itemValidator');
 
+function validIdentifier(value: unknown): boolean {
+  return (typeof value === 'string' && value.length > 0) ||
+    (typeof value === 'number' && Number.isFinite(value));
+}
+
 /**
  * Validates item structure matches coordinate
  */
@@ -32,7 +37,7 @@ export function validateItem<
   }
 
   // Validate required fields
-  if (!item.kt || !item.pk) {
+  if (!item.kt || !validIdentifier(item.pk)) {
     throw new ValidationError(
       'Item must have kt and pk properties',
       ['kt', 'pk'],
@@ -72,7 +77,7 @@ export function validateKey(
   }
 
   // Validate pk
-  if (!key.pk || key.pk === '') {
+  if (!validIdentifier(key.pk) || /[\/\\\0]/.test(String(key.pk))) {
     throw new ValidationError(
       'Key pk cannot be empty',
       ['pk'],
@@ -99,6 +104,7 @@ export function validateKey(
         `Provide exactly ${expectedLocations} location(s)`
       );
     }
+    validateLocations(comKey.loc, coordinate);
   } else {
     if (!isPriKey(key)) {
       throw new ValidationError(
@@ -141,13 +147,25 @@ export function validateLocations(
   // Validate each location has kt and lk
   for (let i = 0; i < locArray.length; i++) {
     const location = locArray[i];
-    if (!location.kt || !location.lk) {
+    if (!location || !location.kt || !validIdentifier(location.lk)) {
       throw new ValidationError(
         `Location at index ${i} is missing kt or lk`,
         ['kt', 'lk'],
         'Each location must have both kt and lk properties'
       );
     }
+    if (/[\/\\\0]/.test(String(location.lk))) {
+      throw new ValidationError('Location does not match coordinate or contains invalid characters', ['loc'], 'Provide a valid location');
+    }
+  }
+
+  // The public library uses nearest-parent-first; older direct operations also
+  // accepted root-first. PathBuilder preserves the supplied order, so do not
+  // reorder either form and accidentally redirect existing objects.
+  const nearestFirst = locArray.every((location, i) => location.kt === coordinate.kta[i + 1]);
+  const rootFirst = locArray.every((location, i) => location.kt === coordinate.kta[coordinate.kta.length - 1 - i]);
+  if (!nearestFirst && !rootFirst) {
+    throw new ValidationError('Location does not match coordinate or contains invalid characters', ['loc'], 'Provide a valid location');
   }
 
   logger.default('Locations validation passed');

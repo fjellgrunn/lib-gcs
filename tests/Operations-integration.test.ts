@@ -58,7 +58,7 @@ describe('Operations Integration', () => {
 
     const result = await operations.get(key);
 
-    expect(result).toEqual(item);
+    expect(result).toEqual({ ...item, key });
   });
 
   it('should execute create operation through operations interface', async () => {
@@ -100,7 +100,7 @@ describe('Operations Integration', () => {
 
     const result = await operations.remove(key);
 
-    expect(result).toEqual(item);
+    expect(result).toEqual({ ...item, key });
     expect(mockFile.delete).toHaveBeenCalled();
   });
 

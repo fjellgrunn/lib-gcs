@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPrimaryGCSLibrary } from '../../src/primary/GCSLibrary';
+import { PathBuilder } from '../../src/PathBuilder';
 import { Item } from "@fjell/types";
 
 interface TestUser extends Item<'user'> {
@@ -39,8 +40,9 @@ describe('Finders, Actions, and Facets Integration', () => {
         { kt: 'user', pk: 'u-3', name: 'Charlie', email: 'charlie@test.com', status: 'active', score: 15 }
       ];
 
-      const mockFiles = users.map((user, i) => ({
-        name: `user/u-${i}.json`,
+      const paths = new PathBuilder({ bucketName: 'test-bucket', directoryPaths: ['users'], useJsonExtension: true });
+      const mockFiles = users.map((user) => ({
+        name: paths.buildPath({ kt: 'user', pk: user.pk }),
         download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(user))])
       }));
 
@@ -229,8 +231,9 @@ describe('Finders, Actions, and Facets Integration', () => {
         { kt: 'user', pk: 'u-3', name: 'Charlie', email: 'charlie@test.com', status: 'inactive', score: 30 }
       ];
 
-      const mockFiles = users.map((user, i) => ({
-        name: `user/u-${i}.json`,
+      const paths = new PathBuilder({ bucketName: 'test-bucket', directoryPaths: ['users'], useJsonExtension: true });
+      const mockFiles = users.map((user) => ({
+        name: paths.buildPath({ kt: 'user', pk: user.pk }),
         download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(user))])
       }));
 

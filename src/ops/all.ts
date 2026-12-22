@@ -4,6 +4,8 @@ import { PathBuilder } from '../PathBuilder.js';
 import { FileProcessor } from '../FileProcessor.js';
 import { Options } from '../Options.js';
 import GCSLogger from '../logger.js';
+import { canonicalIdentity } from '../identity.js';
+import { validateKey, validateLocations } from '../validation/itemValidator.js';
 
 const logger = GCSLogger.get('ops', 'all');
 
@@ -142,6 +144,7 @@ export async function all<
   }
 
   try {
+    validateLocations(locations as any, coordinate);
     const bucket = storage.bucket(bucketName);
     
     // Determine directory prefix based on locations
@@ -162,6 +165,7 @@ export async function all<
       prefix += kt;
     }
 
+    prefix += '/';
     logger.default('Listing files', { prefix, locations });
 
     // List all files in directory
@@ -169,10 +173,18 @@ export async function all<
       prefix: prefix
     });
 
-    // Filter to only JSON files
-    const jsonFiles = files.filter(file =>
-      options.useJsonExtension !== false ? file.name.endsWith('.json') : true
-    );
+    // Retain only paths that the actual builder could produce for a direct
+    // record, including the configured shard layout. This excludes attachments
+    // and descendant records before inspecting their contents.
+    const jsonFiles = files.filter(file => {
+      if (!file.name.startsWith(prefix)) return false;
+      const filename = file.name.slice(file.name.lastIndexOf('/') + 1);
+      if (!filename || (options.useJsonExtension !== false && !filename.endsWith('.json'))) return false;
+      const pk = options.useJsonExtension !== false ? filename.slice(0, -5) : filename;
+      if (!pk) return false;
+      const key = { kt: coordinate.kta[0], pk, ...(locations?.length ? { loc: locations } : {}) };
+      return pathBuilder.buildPath(key as any) === file.name;
+    });
 
     logger.default('Found files', { count: jsonFiles.length });
 
@@ -204,14 +216,21 @@ export async function all<
       
       const batchResults = await Promise.all(
         batch.map(async (file) => {
+          let item: V | null;
           try {
             const [content] = await file.download();
-            const item = fileProcessor.deserializeFromBuffer<V>(content, coordinate as any);
-            return item;
+            item = fileProcessor.deserializeFromBuffer<V>(content, coordinate as any);
           } catch (error) {
             logger.error('Error downloading/deserializing file', { file: file.name, error });
             return null;
           }
+          if (!item) return null;
+          const value = item as any;
+          const candidate = value.key ?? { kt: value.kt, pk: value.pk,
+            ...(value.loc !== void 0 ? { loc: value.loc } : locations?.length ? { loc: locations } : {}) };
+          validateKey(candidate, coordinate);
+          if (pathBuilder.buildPath(candidate) !== file.name) throw new Error('Stored identity conflicts with object path');
+          return canonicalIdentity(item, candidate);
         })
       );
 

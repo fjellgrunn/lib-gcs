@@ -68,7 +68,8 @@ export class FileProcessor {
       return false;
     }
 
-    if (typeof item.pk !== 'string' || !item.pk) {
+    if (!((typeof item.pk === 'string' && item.pk.length > 0) ||
+      (typeof item.pk === 'number' && Number.isFinite(item.pk)))) {
       return false;
     }
 

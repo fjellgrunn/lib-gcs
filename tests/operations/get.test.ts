@@ -58,7 +58,7 @@ describe('get operation', () => {
       { bucketName, mode: 'full' } as any
     );
 
-    expect(result).toEqual(item);
+    expect(result).toEqual({ ...item, key });
     expect(mockStorage.bucket).toHaveBeenCalledWith(bucketName);
     expect(mockFile.exists).toHaveBeenCalled();
     expect(mockFile.download).toHaveBeenCalled();

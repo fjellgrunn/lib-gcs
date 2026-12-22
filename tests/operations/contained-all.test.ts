@@ -52,12 +52,16 @@ describe('Contained Items - all operation', () => {
 
     const mockFiles = [
       {
-        name: 'post/post-456/comment/comment-1.json',
+        name: pathBuilder.buildPath({ kt: 'comment', pk: comment1.pk, loc: locations } as any),
         download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(comment1))])
       },
       {
-        name: 'post/post-456/comment/comment-2.json',
+        name: pathBuilder.buildPath({ kt: 'comment', pk: comment2.pk, loc: locations } as any),
         download: vi.fn().mockResolvedValue([Buffer.from(JSON.stringify(comment2))])
+      },
+      {
+        name: pathBuilder.buildPath({ kt: 'comment', pk: 'neighbor', loc: [{ kt: 'post', lk: 'post-456-extra' }] } as any),
+        download: vi.fn().mockResolvedValue([Buffer.from('{}')])
       }
     ];
 
@@ -78,13 +82,14 @@ describe('Contained Items - all operation', () => {
     expect(result.items[0].text).toBe('First comment');
     expect(result.items[1].text).toBe('Second comment');
     expect(result.metadata.total).toBe(2);
+    expect(mockFiles[2].download).not.toHaveBeenCalled();
 
     // Verify correct prefix was used
     const getFilesCall = mockBucket.getFiles.mock.calls[0][0];
     expect(getFilesCall.prefix).toContain('post/post-456/comment');
   });
 
-  it('should list all comments across all posts when no locations provided', async () => {
+  it('does not broaden an omitted location to other parents', async () => {
     const comment1: TestComment = {
       kt: 'comment',
       pk: 'comment-1',
@@ -115,15 +120,17 @@ describe('Contained Items - all operation', () => {
       mockStorage,
       bucketName,
       undefined,
-      undefined, // No locations = list all
+      undefined, // Preserve published omitted-location scope
       pathBuilder,
       fileProcessor,
       coordinate,
       { bucketName, mode: 'full' } as any
     );
 
-    expect(result.items).toHaveLength(2);
-    expect(result.metadata.total).toBe(2);
+    expect(result.items).toHaveLength(0);
+    expect(result.metadata.total).toBe(0);
+    expect(mockBucket.getFiles).toHaveBeenCalledWith({ prefix: 'comment/' });
+    mockFiles.forEach(file => expect(file.download).not.toHaveBeenCalled());
   });
 });
 

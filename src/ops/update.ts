@@ -7,6 +7,7 @@ import { Options } from '../Options.js';
 import { get } from './get.js';
 import GCSLogger from '../logger.js';
 import deepmerge from 'deepmerge';
+import { assertUpdateIdentity, canonicalIdentity } from '../identity.js';
 
 const logger = GCSLogger.get('ops', 'update');
 
@@ -67,6 +68,7 @@ export async function update<
   }
 
   try {
+    assertUpdateIdentity(item, key as any);
     // Get existing item
     const existing = await get<V, S, L1, L2, L3, L4, L5>(
       storage,
@@ -130,6 +132,10 @@ export async function update<
         throw new Error(`Invalid merge strategy: ${mergeStrategy}`);
     }
 
+    const persistedKey = (existing as any).key;
+    updated = { ...updated, key: persistedKey, kt: persistedKey.kt, pk: persistedKey.pk,
+      ...(persistedKey.loc !== void 0 ? { loc: persistedKey.loc } : {}) } as V;
+    updated = canonicalIdentity(updated, key as any);
     logger.default('Merged item', { mergeStrategy });
 
     // Serialize and save

@@ -59,7 +59,7 @@ describe('remove operation', () => {
       { bucketName, mode: 'full' } as any
     );
 
-    expect(result).toEqual(item);
+    expect(result).toEqual({ ...item, key });
     expect(mockFile.delete).toHaveBeenCalled();
   });
 
@@ -79,7 +79,29 @@ describe('remove operation', () => {
     );
 
     expect(result).toBeUndefined();
-    expect(mockFile.delete).toHaveBeenCalled();
+    expect(mockFile.delete).not.toHaveBeenCalled();
+  });
+
+  it('does not delete when stored identity conflicts', async () => {
+    const key = { kt: 'test' as const, pk: 'expected' };
+    mockFile.exists.mockResolvedValue([true]);
+    mockFile.download.mockResolvedValue([Buffer.from(JSON.stringify({ kt: 'test', pk: 'other' }))]);
+    await expect(remove<TestItem, 'test'>(
+      mockStorage, bucketName, key, pathBuilder, fileProcessor, coordinate,
+      { bucketName, mode: 'full' } as any
+    )).rejects.toThrow('identity conflicts');
+    expect(mockFile.delete).not.toHaveBeenCalled();
+  });
+
+  it('does not delete a malformed record', async () => {
+    const key = { kt: 'test' as const, pk: 'bad' };
+    mockFile.exists.mockResolvedValue([true]);
+    mockFile.download.mockResolvedValue([Buffer.from('not json')]);
+    try {
+      await remove<TestItem, 'test'>(mockStorage, bucketName, key, pathBuilder, fileProcessor,
+        coordinate, { bucketName, mode: 'full' } as any);
+    } catch { /* Either a strict error or an absent result must preserve the object. */ }
+    expect(mockFile.delete).not.toHaveBeenCalled();
   });
 
   it('should throw error in files-only mode', async () => {

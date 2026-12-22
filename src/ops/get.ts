@@ -4,6 +4,8 @@ import { PathBuilder } from '../PathBuilder.js';
 import { FileProcessor } from '../FileProcessor.js';
 import { Options } from '../Options.js';
 import GCSLogger from '../logger.js';
+import { canonicalIdentity } from '../identity.js';
+import { validateKey } from '../validation/itemValidator.js';
 
 const logger = GCSLogger.get('ops', 'get');
 
@@ -39,6 +41,7 @@ export async function get<
   }
 
   try {
+    validateKey(key, coordinate);
     // Build the file path
     const path = pathBuilder.buildPath(key);
     logger.default('Built path', { path });
@@ -66,7 +69,7 @@ export async function get<
       return null;
     }
 
-    return item;
+    return canonicalIdentity(item, key as any);
   } catch (error) {
     logger.error('Error getting item', { key, error });
     throw error;
