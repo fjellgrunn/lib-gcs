@@ -1,0 +1,35 @@
+name: Stable archive reproduction (no publish)
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: npm install --global npm@11.21.3 --ignore-scripts
+      - run: npm ci
+      - name: Reproduce candidate without publishing credentials
+        shell: bash
+        env:
+          EXPECTED_SHA512: 6d641ab3eeb7414944eb71956c95fe3414abf08f111d062cedc5f88d24237fed5501be85ddf1f92d14c064b958872bb83ac5995d6a99b2fa5300fc82e56ec717
+        run: |
+          umask 022
+          npm run clean
+          npm run build
+          npm test
+          npm audit --audit-level=high
+          npm run prepublishOnly --if-present
+          node .github/scripts/check-stable-release.mjs
+          destination="$RUNNER_TEMP/reviewed-package"
+          mkdir "$destination"
+          npm pack --ignore-scripts --pack-destination "$destination"
+          set -- "$destination"/*.tgz
+          [[ $# == 1 && -f "$1" ]]
+          printf '%s  %s\n' "$EXPECTED_SHA512" "$1" | sha512sum --check --strict

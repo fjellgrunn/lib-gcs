@@ -7,6 +7,7 @@ import GCSLogger from '../logger.js';
 import { v4 as uuidv4 } from 'uuid';
 import { canonicalIdentity } from '../identity.js';
 import { validateKey } from '../validation/itemValidator.js';
+import { conditionalCreateConflict } from '../createConflict.js';
 
 const logger = GCSLogger.get('ops', 'create');
 
@@ -99,14 +100,18 @@ export async function create<
     const bucket = storage.bucket(bucketName);
     const file = bucket.file(path);
     
-    await file.save(buffer, {
-      resumable: false,
-      preconditionOpts: { ifGenerationMatch: 0 },
-      contentType: 'application/json',
-      metadata: {
-        contentType: 'application/json'
-      }
-    });
+    try {
+      await file.save(buffer, {
+        resumable: false,
+        preconditionOpts: { ifGenerationMatch: 0 },
+        contentType: 'application/json',
+        metadata: {
+          contentType: 'application/json'
+        }
+      });
+    } catch (error) {
+      conditionalCreateConflict(error, key);
+    }
 
     logger.default('Created item', { path });
     return fullItem;

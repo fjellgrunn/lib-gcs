@@ -1,6 +1,6 @@
 {
   "name": "@fjell/lib-gcs",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "type": "module",
   "keywords": [
     "library",
@@ -34,11 +34,11 @@
     "prepublishOnly": "npm run clean && npm run build"
   },
   "dependencies": {
-    "@fjell/core": "^4.4.81",
-    "@fjell/lib": "^4.4.91",
-    "@fjell/logging": "^4.4.74",
-    "@fjell/registry": "^4.4.88",
-    "@fjell/types": "^4.4.11",
+    "@fjell/core": "5.0.0",
+    "@fjell/lib": "5.0.0",
+    "@fjell/logging": "5.0.0",
+    "@fjell/registry": "5.0.0",
+    "@fjell/types": "5.0.0",
     "deepmerge": "^4.3.1",
     "uuid": "^13.0.2"
   },

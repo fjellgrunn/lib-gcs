@@ -7,6 +7,7 @@ import { FileProcessor } from './FileProcessor.js';
 import * as ops from './ops/index.js';
 import GCSLogger from './logger.js';
 import { Registry } from '@fjell/lib';
+import { decorateOwnedCreate } from './createConflict.js';
 
 const logger = GCSLogger.get('Operations');
 
@@ -214,5 +215,5 @@ export const createOperations = <
   };
 
   // Wrap with hooks, validation, and extended operations using @fjell/lib wrapper
-  return Library.wrapOperations(implOps as any, options, coordinate, _registry || ({} as Registry));
+  return decorateOwnedCreate(Library.wrapOperations(implOps as any, options, coordinate, _registry || ({} as Registry)));
 };
