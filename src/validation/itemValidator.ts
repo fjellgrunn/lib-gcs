@@ -77,7 +77,7 @@ export function validateKey(
   }
 
   // Validate pk
-  if (!validIdentifier(key.pk)) {
+  if (!validIdentifier(key.pk) || /[\/\\\0]/.test(String(key.pk))) {
     throw new ValidationError(
       'Key pk cannot be empty',
       ['pk'],
@@ -104,6 +104,7 @@ export function validateKey(
         `Provide exactly ${expectedLocations} location(s)`
       );
     }
+    validateLocations(comKey.loc, coordinate);
   } else {
     if (!isPriKey(key)) {
       throw new ValidationError(
@@ -152,6 +153,9 @@ export function validateLocations(
         ['kt', 'lk'],
         'Each location must have both kt and lk properties'
       );
+    }
+    if (location.kt !== coordinate.kta[coordinate.kta.length - 1 - i] || /[\/\\\0]/.test(String(location.lk))) {
+      throw new ValidationError('Location does not match coordinate or contains invalid characters', ['loc'], 'Provide a valid location');
     }
   }
 

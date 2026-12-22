@@ -5,6 +5,8 @@ import { FileProcessor } from '../FileProcessor';
 import { Options } from '../Options';
 import GCSLogger from '../logger';
 import { v4 as uuidv4 } from 'uuid';
+import { canonicalIdentity } from '../identity';
+import { validateKey } from '../validation/itemValidator';
 
 const logger = GCSLogger.get('ops', 'create');
 
@@ -76,14 +78,8 @@ export async function create<
       }
     }
 
-    // Merge item with key data
-    const fullItem = {
-      ...item,
-      key,
-      kt: key.kt,
-      pk: key.pk,
-      ...('loc' in key ? { loc: key.loc } : {})
-    } as unknown as V;
+    validateKey(key, coordinate);
+    const fullItem = canonicalIdentity(item, key as any) as unknown as V;
 
     // Serialize item
     const buffer = fileProcessor.serializeToBuffer(fullItem);

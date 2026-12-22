@@ -4,6 +4,8 @@ import { PathBuilder } from '../PathBuilder';
 import { FileProcessor } from '../FileProcessor';
 import { Options } from '../Options';
 import GCSLogger from '../logger';
+import { canonicalIdentity } from '../identity';
+import { validateKey, validateLocations } from '../validation/itemValidator';
 
 const logger = GCSLogger.get('ops', 'all');
 
@@ -142,6 +144,7 @@ export async function all<
   }
 
   try {
+    validateLocations(locations as any, coordinate);
     const bucket = storage.bucket(bucketName);
     
     // Determine directory prefix based on locations
@@ -207,7 +210,13 @@ export async function all<
           try {
             const [content] = await file.download();
             const item = fileProcessor.deserializeFromBuffer<V>(content, coordinate as any);
-            return item;
+            if (!item) return null;
+            const value = item as any;
+            const candidate = value.key ?? { kt: value.kt, pk: value.pk,
+              ...(value.loc !== undefined ? { loc: value.loc } : locations?.length ? { loc: locations } : {}) };
+            validateKey(candidate, coordinate);
+            if (pathBuilder.buildPath(candidate) !== file.name) throw new Error('Stored identity conflicts with object path');
+            return canonicalIdentity(item, candidate);
           } catch (error) {
             logger.error('Error downloading/deserializing file', { file: file.name, error });
             return null;
