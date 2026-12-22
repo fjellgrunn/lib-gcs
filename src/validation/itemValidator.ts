@@ -4,6 +4,11 @@ import GCSLogger from '../logger';
 
 const logger = GCSLogger.get('validation', 'itemValidator');
 
+function validIdentifier(value: unknown): boolean {
+  return (typeof value === 'string' && value.length > 0) ||
+    (typeof value === 'number' && Number.isFinite(value));
+}
+
 /**
  * Validates item structure matches coordinate
  */
@@ -32,7 +37,7 @@ export function validateItem<
   }
 
   // Validate required fields
-  if (!item.kt || item.pk == null || item.pk === '') {
+  if (!item.kt || !validIdentifier(item.pk)) {
     throw new ValidationError(
       'Item must have kt and pk properties',
       ['kt', 'pk'],
@@ -72,7 +77,7 @@ export function validateKey(
   }
 
   // Validate pk
-  if (key.pk == null || key.pk === '') {
+  if (!validIdentifier(key.pk)) {
     throw new ValidationError(
       'Key pk cannot be empty',
       ['pk'],
@@ -141,7 +146,7 @@ export function validateLocations(
   // Validate each location has kt and lk
   for (let i = 0; i < locArray.length; i++) {
     const location = locArray[i];
-    if (!location.kt || location.lk == null || location.lk === '') {
+    if (!location || !location.kt || !validIdentifier(location.lk)) {
       throw new ValidationError(
         `Location at index ${i} is missing kt or lk`,
         ['kt', 'lk'],

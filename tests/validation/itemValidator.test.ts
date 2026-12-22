@@ -3,6 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { validateItem, validateKey, validateLocations } from '../../src/validation/itemValidator';
 
 describe('itemValidator', () => {
+  it.each([NaN, Infinity, -Infinity, {}, true, '', null, undefined])(
+    'rejects invalid identifiers in item, key and location: %s', (value) => {
+      const primary = createCoordinate(['user']);
+      const contained = createCoordinate(['comment', 'post']);
+      expect(() => validateItem({ kt: 'user', pk: value } as any, primary)).toThrow(ValidationError);
+      expect(() => validateKey({ kt: 'user', pk: value } as any, primary)).toThrow(ValidationError);
+      expect(() => validateLocations([{ kt: 'post', lk: value }] as any, contained)).toThrow(ValidationError);
+    }
+  );
   it('accepts numeric zero for item, key and location identifiers', () => {
     expect(() => validateItem({ kt: 'user', pk: 0 }, createCoordinate(['user']))).not.toThrow();
     const primaryCoordinate = createCoordinate(['user']);
