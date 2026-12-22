@@ -3,7 +3,7 @@ import { create } from '../../src/ops/create';
 import { PathBuilder } from '../../src/PathBuilder';
 import { FileProcessor } from '../../src/FileProcessor';
 import { Item } from "@fjell/types";
-import { createCoordinate } from "@fjell/core";
+import { createCoordinate, DuplicateError } from "@fjell/core";
 
 interface TestItem extends Item<'test'> {
   name: string;
@@ -129,13 +129,13 @@ describe('create operation', () => {
     expect(mockStorage.bucket).not.toHaveBeenCalled();
   });
 
-  it('propagates an atomic create precondition failure', async () => {
+  it('maps an atomic create precondition failure to DuplicateError', async () => {
     const conflict = Object.assign(new Error('precondition failed'), { code: 412 });
     mockFile.save.mockRejectedValueOnce(conflict);
     await expect(create<TestItem, 'test'>(
       mockStorage, bucketName, { name: 'duplicate' }, { key: { kt: 'test', pk: 'same' } },
       pathBuilder, fileProcessor, coordinate, { bucketName, mode: 'full' } as any
-    )).rejects.toBe(conflict);
+    )).rejects.toBeInstanceOf(DuplicateError);
   });
 
   it('should throw error in files-only mode', async () => {
