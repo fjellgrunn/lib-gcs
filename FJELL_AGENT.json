@@ -1,0 +1,61 @@
+{
+  "format": "fjell.agent/1",
+  "id": "lib-gcs",
+  "title": "Cloud Storage",
+  "role": "lib-gcs",
+  "language": "typescript",
+  "distribution": {
+    "name": "@fjell/lib-gcs",
+    "channel": "npm",
+    "version": "5.0.2",
+    "entry": "AGENTS.md"
+  },
+  "decision": {
+    "when": "Object stores address bytes by name. Track both the mapping from Item keys to object names and the generation observed by a writer.",
+    "skip": "A filesystem-only application gains no object-generation guarantees by adding a cloud client.",
+    "boundary": "A name prefix is no permission grant. Any change to separators, escaping or sharding needs a legacy-read plan and a separate access review."
+  },
+  "integration": {
+    "surface": [
+      "PathBuilder"
+    ],
+    "approach": "Build a path from the typed coordinate and compare it to a known legacy name. Check containment and generation conditions independently. A successful string comparison alone does not prove that a second write is blocked.",
+    "discovery": "Look in the exact installed package directory selected by the consumer's lockfile. Multiple copies can coexist."
+  },
+  "exercise": {
+    "task": "Use a fake client or isolated bucket. Map the same local number under two owners, record the computed object names and read both complete bodies.",
+    "accept": "Each owner resolves to its own object, and a round trip recovers the exact key, including zero.",
+    "reject": "Attempt to create the existing name again with a different body. Require an explicit conflict and read the original bytes back before deciding it was a retry.",
+    "report": "Show two synthetic names, the write precondition and final content checks. Omit signed URLs."
+  },
+  "evidence": {
+    "repository": "https://github.com/fjellgrunn/lib-gcs",
+    "revision": "944dec82cc850611e876c815b45b6436fc70b356",
+    "referenceVersion": "5.0.1",
+    "path": "tests/duplicate-contract.test.ts",
+    "sha256": "2cec418825074c7cf3762a8ff55210c30a00cf4c15974bbb49a58e789456d5fe",
+    "url": "https://github.com/fjellgrunn/lib-gcs/blob/944dec82cc850611e876c815b45b6436fc70b356/tests/duplicate-contract.test.ts",
+    "requirements": "Use Node.js 24 and the source lockfile. Run npm test separately for broader coverage. Some full test scripts also run formatting or generate output. Use the fake transport first. Any object write requires an emulator or a separately approved isolated bucket.",
+    "sourceCommands": [
+      "npm ci",
+      "npx --no-install vitest run tests/duplicate-contract.test.ts"
+    ]
+  },
+  "related": [
+    "store-codec",
+    "lib-fs",
+    "bridge"
+  ],
+  "reading": {
+    "integration": "agent/use.md",
+    "test": "agent/verify.md",
+    "workflow": "agent/SKILL.md",
+    "api": "agent/api.md"
+  },
+  "permissions": {
+    "instructions": "advisory",
+    "externalWrites": false,
+    "productionData": false,
+    "exampleData": "synthetic"
+  }
+}
