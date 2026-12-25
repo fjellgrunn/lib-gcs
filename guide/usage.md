@@ -1,43 +1,89 @@
-# Usage Guide
+# Where does a contained key land in object storage?
 
-Comprehensive usage guidance for `@fjell/lib-gcs`.
+[@fjell/lib-gcs@5.0.1](https://www.npmjs.com/package/@fjell/lib-gcs/v/5.0.1) · [source v5.0.1](https://github.com/fjellgrunn/lib-gcs/tree/944dec82cc850611e876c815b45b6436fc70b356) · [field guide](https://getfjell.com/lib-gcs.html?language=typescript)
 
-## Installation
+The adapter computes the actual unsharded object name for a contained registration. Changing only the owning team produces a different object name.
 
-```bash
-npm install @fjell/lib-gcs
-```
+## Run with a checked lockfile
 
-## API Highlights
+Use Node.js 22.14+ or 24. In a fresh parent directory run the following. The lab's checkout contains all sixteen exercises. The standalone variant below installs just this example’s inputs.
 
-- `GCSLibrary`, `GCSLibraryFactory`, and options/operations exports
-- `PathBuilder`, `FileProcessor`, and `FileOperations` helpers
-- `Primary` and `Contained` namespaces plus file type exports
+~~~sh
+git clone --depth 1 --branch v0.1.0 https://github.com/fjellgrunn/example-node.git fjell-node-lab
+cd fjell-node-lab
+node scripts/run.mjs --describe lib-gcs
+npm ci
+npm test
+node scripts/run.mjs --json lib-gcs
+~~~
 
-## Quick Example
+Look for this observation in the JSON result.
 
-```ts
-import { GCSLibraryFactory } from "@fjell/lib-gcs";
+> cup/season/2026/team/harbor/registration/0.json
 
-const factory = new GCSLibraryFactory({
-  bucket: "my-fjell-bucket",
-  prefix: "widgets",
+This example checks path construction only. Its generated prefix cannot enforce bucket permissions or prove generation preconditions.
+
+## Run only this program
+
+Start in a new empty directory outside the lab. Save the following as `package.json`. Keep the resulting lockfile for a repeatable run. It pins transitive versions that can change on a new resolution.
+
+~~~json
+{
+  "name": "club-lib-gcs",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "dependencies": {
+    "@fjell/lib-gcs": "5.0.1",
+    "@fjell/types": "5.0.0",
+    "@google-cloud/storage": "9.1.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "22.20.8"
+  }
+}
+~~~
+
+Save [lib-gcs.mts](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/lib-gcs.mts) alongside the manifest. This listing matches its source at `a67a9797ed28`.
+
+~~~ts
+import assert from "node:assert/strict";
+import { PathBuilder } from "@fjell/lib-gcs";
+import type { ComKey } from "@fjell/types";
+
+const objects = new PathBuilder({
+  bucketName: "fixture",
+  basePath: "cup",
+  directoryPaths: ["registrations", "seasons", "teams"],
+  useJsonExtension: true,
 });
+function registration(team: string): ComKey<"registration", "season", "team"> {
+  return {
+    kt: "registration",
+    pk: 0,
+    loc: [
+      { kt: "season", lk: 2026 },
+      { kt: "team", lk: team },
+    ],
+  };
+}
+const path = objects.buildPath(registration("harbor"));
+assert.equal(path, "cup/season/2026/team/harbor/registration/0.json");
+assert.notEqual(objects.buildPath(registration("summit")), path);
+console.log(path);
+~~~
 
-const library = factory.createPrimaryLibrary();
-await library.save({ pri: { pk: "widget#1", sk: "meta" }, name: "Widget One" });
-```
+The two compiler invocations check Bundler resolution and produce a NodeNext build. Check the audit output, including any advisories below the failure threshold.
 
-## Model Consumption Rules
+~~~sh
+npm install --package-lock-only
+npm ci
+npm ls --all
+npm audit --audit-level=high
+node node_modules/typescript/bin/tsc lib-gcs.mts --strict --noUncheckedIndexedAccess --verbatimModuleSyntax --noEmitOnError --target ES2022 --types node --outDir build --noEmit --module ESNext --moduleResolution Bundler
+node node_modules/typescript/bin/tsc lib-gcs.mts --strict --noUncheckedIndexedAccess --verbatimModuleSyntax --noEmitOnError --target ES2022 --types node --outDir build --module NodeNext
+node build/lib-gcs.mjs
+~~~
 
-1. Import from the package root (`@fjell/lib-gcs`) instead of deep-internal paths unless explicitly documented.
-2. Keep usage aligned with exported public symbols listed in this guide.
-3. Prefer explicit typing at package boundaries so generated code remains robust during upgrades.
-4. Keep error handling deterministic and map infrastructure failures into domain-level errors.
-5. Co-locate integration wrappers in your app so model-generated code has one canonical entry point.
-
-## Best Practices
-
-- Keep examples and abstractions consistent with existing Fjell package conventions.
-- Favor composable wrappers over one-off inline integration logic.
-- Add targeted tests around generated integration code paths.
+Both variants used synthetic data. The stand-alone program prints the observation above. [Try a related failure case](playbooks.md) or [review the integration](integration.md).

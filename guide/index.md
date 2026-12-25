@@ -1,30 +1,24 @@
-# @fjell/lib-gcs - Agentic Guide
+# @fjell/lib-gcs in a team roster
 
-## Purpose
+[@fjell/lib-gcs@5.0.1](https://www.npmjs.com/package/@fjell/lib-gcs/v/5.0.1) · [source v5.0.1](https://github.com/fjellgrunn/lib-gcs/tree/944dec82cc850611e876c815b45b6436fc70b356) · [field guide](https://getfjell.com/lib-gcs.html?language=typescript)
 
-Google Cloud Storage-backed Fjell library implementation for object/file workflows.
+**Branch differs.** At the time of this check `working` carried `4.4.39`. Run the example against the release below. Recheck exports and tests before changing this branch.
 
-This guide is optimized for AI-assisted code generation and integration workflows.
+## Where does a contained key land in object storage?
 
-## Documentation
+The adapter computes the actual unsharded object name for a contained registration. Changing only the owning team produces a different object name.
 
-- **[Usage Guide](./usage.md)** - API-oriented usage patterns and model-safe examples
-- **[Integration Guide](./integration.md)** - Architecture placement, composition rules, and implementation guidance
+| Decision | Criterion |
+| --- | --- |
+| Choose this library | Keep one object per full route and protect an existing object against a duplicate create. |
+| Keep it simpler | Store an opaque asset directly with the native SDK if it has no Item identity or shared operation contract. |
+| Responsibility of the caller | A bucket policy owns access. Older naming layouts may require a deliberate import. A hierarchy in a name does not create relational constraints. |
 
-## Key Capabilities
+## Choose a starting point
 
-- Provides GCS-backed primary and contained storage libraries
-- Includes path/file processors for object key and metadata handling
-- Supports file operations with Fjell type integration
+- [Run one program](usage.md) from a clean consumer. Expected result — cup/season/2026/team/harbor/registration/0.json
+- [Trace the interfaces](integration.md) to see what belongs in the surrounding application.
+- [Check the source and plan a failure case](playbooks.md) against the verified release.
+- [Read the field books](https://getfjell.com/books.html#route-create) · Is it safe to repeat a create?
 
-## Installation
-
-```bash
-npm install @fjell/lib-gcs
-```
-
-## Public API Highlights
-
-- `GCSLibrary`, `GCSLibraryFactory`, and options/operations exports
-- `PathBuilder`, `FileProcessor`, and `FileOperations` helpers
-- `Primary` and `Contained` namespaces plus file type exports
+[Decision data](https://getfjell.com/agents/lib-gcs.json) · [All sixteen exercises](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/recipes.json)
