@@ -6,6 +6,8 @@
 
 > Map a full key to an object name. Check that a second create preserves the first object and that each parent has its own path.
 
+**Working with a coding agent?** This branch carries 4.4.39. For [@fjell/lib-gcs 5.0.2](https://github.com/fjellgrunn/lib-gcs/blob/abe2a6e45702563bae306a15001a239bb91e9d29/AGENTS.md), open the [contract](https://github.com/fjellgrunn/lib-gcs/blob/abe2a6e45702563bae306a15001a239bb91e9d29/FJELL_AGENT.json) and the [tested example](https://github.com/fjellgrunn/example-node/blob/e2e65a79e7de063ed90d258fa3e14faca21c11ce/examples/lib-gcs.mts). [Choose the matching guide](AGENTS.md) before asking for a change. The example below uses 5.0.1.
+
 ## Where does a contained key land in object storage?
 
 **[@fjell/lib-gcs@5.0.1](https://github.com/fjellgrunn/lib-gcs/tree/944dec82cc850611e876c815b45b6436fc70b356) · Node.js 22 + 24**
@@ -96,18 +98,16 @@ await userLib.operations.remove({ kt: 'user', pk: user.pk });
 ## 📚 Documentation
 
 - **[Getting Started Guide](./docs/GETTING_STARTED.md)** - Step-by-step tutorial
-- **[API Reference](./docs/API.md)** - Complete API documentation
+- [Public exports on this branch](src/index.ts) and [operation definitions](src/Operations.ts)
 - **[Storage Structure](./docs/STORAGE_STRUCTURE.md)** - How data is organized in GCS
-- **[Advanced Usage](./docs/ADVANCED.md)** - Finders, actions, facets, optimization
+- [Finders, actions and facets with mock storage](tests/integration/finders-actions-facets.test.ts)
 
 ## 📖 Examples
 
-See the [examples/](./examples/) directory for complete, runnable examples:
+For a local check, start with the [nested and sharded key tests](tests/PathBuilder.test.ts). Review the [storage examples](examples/README.md) before running them. Use a disposable bucket and synthetic records for any writes.
 
 - **[01-basic-primary-items.ts](./examples/01-basic-primary-items.ts)** - Basic CRUD operations
 - **[02-contained-items.ts](./examples/02-contained-items.ts)** - Hierarchical data structures
-- **[03-finders-and-actions.ts](./examples/03-finders-and-actions.ts)** - Custom business logic
-- **[04-nested-hierarchy.ts](./examples/04-nested-hierarchy.ts)** - Deep nesting (3+ levels)
 - **[05-file-attachments.ts](./examples/05-file-attachments.ts)** - Working with binary files
 
 ## ⚠️ Important Limitations
