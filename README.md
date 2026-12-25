@@ -1,4 +1,10 @@
+[![Fjell Cloud Storage · TypeScript. Object names and typed keys.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/lib-gcs.jpg)](https://getfjell.com/lib-gcs.html?language=typescript)
+
+[Field guide](https://getfjell.com/lib-gcs.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-lib-gcs) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-lib-gcs) · [For agents](https://getfjell.com/agents.html)
+
 # @fjell/lib-gcs
+
+> Map a full key to an object name. Check that a second create preserves the first object and that each parent has its own path.
 
 Google Cloud Storage persistence library for the Fjell framework.
 
@@ -185,12 +191,12 @@ Apache-2.0
 
 ## 🔗 Related Libraries
 
-- **[@fjell/core](https://github.com/getfjell/core)** - Core types and interfaces
-- **[@fjell/lib](https://github.com/getfjell/lib)** - Base library functionality  
-- **[@fjell/lib-firestore](https://github.com/getfjell/lib-firestore)** - Firestore persistence
-- **[@fjell/lib-sequelize](https://github.com/getfjell/lib-sequelize)** - SQL persistence
-- **[@fjell/providers](https://github.com/getfjell/providers)** - Data providers with caching
-- **[@fjell/registry](https://github.com/getfjell/registry)** - Service registry
+- **[@fjell/core](https://github.com/fjellgrunn/core)** - Core types and interfaces
+- **[@fjell/lib](https://github.com/fjellgrunn/lib)** - Base library functionality
+- **[@fjell/lib-firestore](https://github.com/fjellgrunn/lib-firestore)** - Firestore persistence
+- **[@fjell/lib-sequelize](https://github.com/fjellgrunn/lib-sequelize)** - SQL persistence
+- **[@fjell/providers](https://github.com/fjellgrunn/providers)** - Data providers with caching
+- **[@fjell/registry](https://github.com/fjellgrunn/registry)** - Service registry
 
 ## 📊 Status
 
