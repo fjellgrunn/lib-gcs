@@ -1,6 +1,6 @@
 {
   "name": "@fjell/lib-gcs",
-  "version": "5.0.2",
+  "version": "5.1.0",
   "type": "module",
   "keywords": [
     "library",
@@ -21,17 +21,23 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./decisions": {
+      "types": "./dist/decisions/index.d.ts",
+      "import": "./dist/decisions/index.js"
     }
   },
   "scripts": {
-    "build": "node build.js && node scripts/build-with-types.js",
+    "build": "node build.js && node scripts/build-with-types.js && npm run build:decisions",
     "dev": "concurrently \"node build.js --watch\" \"node scripts/build-with-types.js\"",
     "lint": "eslint . --ext .ts --fix",
     "clean": "rm -rf dist",
     "test": "npm run lint && vitest run --coverage",
     "coverage": "vitest run --coverage",
     "precommit": "npm run clean && npm run lint && npm run build && npm run test",
-    "prepublishOnly": "npm run clean && npm run build"
+    "prepublishOnly": "npm run clean && npm run build",
+    "build:decisions": "tsc -p tsconfig.decisions.json",
+    "test:decisions": "node --test check/decisions.mjs"
   },
   "dependencies": {
     "@fjell/core": "5.0.3",
@@ -59,6 +65,7 @@
     "concurrently": "^9.2.1",
     "esbuild": "0.28.1",
     "eslint": "^9.39.4",
+    "google-auth-library": "11.4.1",
     "typescript": "^5.9.3",
     "vitest": "4.1.12"
   },
@@ -79,6 +86,7 @@
     "guide",
     "AGENTS.md",
     "FJELL_AGENT.json",
-    "agent"
+    "agent",
+    "DECISIONS.md"
   ]
 }

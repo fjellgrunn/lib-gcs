@@ -287,18 +287,13 @@ const retrieved = await commentLib.operations.get({
 });
 ```
 
-## 🎯 Next Steps
+## Related references
 
-- Read the [Storage Structure](./docs/STORAGE_STRUCTURE.md) to understand how data is organized
-- Check [Advanced Usage](./docs/ADVANCED.md) for optimization tips
-- Browse [Examples](./examples/) for complete code samples
-- Review [API Reference](./docs/API.md) for all available methods
-
-## 🆘 Getting Help
-
-- Check the [examples/](./examples/) directory
-- Review test files in [tests/](./tests/) for usage patterns
-- See the main [Fjell documentation](https://github.com/getfjell)
+* [Object layout](STORAGE_STRUCTURE.md)
+* [Item examples](../examples/README.md)
+* [Decision scope writes](../DECISIONS.md)
+* [API map](../agent/api.md)
+* [Source tests](../tests/)
 
 ## ⚡ Performance Tips
 
