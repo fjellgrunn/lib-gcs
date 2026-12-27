@@ -1,50 +1,81 @@
-[![Fjell Cloud Storage · TypeScript. Object names and typed keys.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/lib-gcs.jpg)](https://getfjell.com/lib-gcs.html?language=typescript)
-
-[Field guide](https://getfjell.com/lib-gcs.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-lib-gcs) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-lib-gcs) · [For agents](https://getfjell.com/agents.html)
-
 # @fjell/lib-gcs
 
-> Map a full key to an object name. Check that a second create preserves the first object and that each parent has its own path.
+Maps an Item key to a Google Cloud Storage object name. Set a bucket, path rules and access policy. Check the preconditions for create, replace and delete separately.
 
-**Working with a coding agent?** This branch carries 4.4.39. For [@fjell/lib-gcs 5.0.2](https://github.com/fjellgrunn/lib-gcs/blob/abe2a6e45702563bae306a15001a239bb91e9d29/AGENTS.md), open the [contract](https://github.com/fjellgrunn/lib-gcs/blob/abe2a6e45702563bae306a15001a239bb91e9d29/FJELL_AGENT.json) and the [tested example](https://github.com/fjellgrunn/example-node/blob/e2e65a79e7de063ed90d258fa3e14faca21c11ce/examples/lib-gcs.mts). [Choose the matching guide](AGENTS.md) before asking for a change. The example below uses 5.0.1.
+[npm 5.0.2](https://www.npmjs.com/package/@fjell/lib-gcs/v/5.0.2) · [Release source](https://github.com/fjellgrunn/lib-gcs/tree/abe2a6e45702563bae306a15001a239bb91e9d29) · [Manifest](https://github.com/fjellgrunn/lib-gcs/blob/abe2a6e45702563bae306a15001a239bb91e9d29/package.json)
 
-## Where does a contained key land in object storage?
+This branch contains `4.4.39`. The example installs **5.0.2** in a new directory. Use the release source above when inspecting its implementation.
 
-**[@fjell/lib-gcs@5.0.1](https://github.com/fjellgrunn/lib-gcs/tree/944dec82cc850611e876c815b45b6436fc70b356) · Node.js 22 + 24**
+## Compute an object path from a key
 
-cup/season/2026/team/harbor/registration/0.json
+The object path includes the parent ID. This operation only computes a name. It requires no bucket connection. Check permissions, escaping and generation preconditions before a live write.
 
-[Run the example](guide/usage.md) · [View source](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/lib-gcs.mts) · [Agent playbook](guide/playbooks.md) · [When to use it](guide/index.md)
+Save [lib-gcs.mjs](https://github.com/fjellgrunn/lib-gcs/blob/working/docs/lib-gcs.mjs) in an empty directory. Run the following with Node.js 22.14+ or 24 and npm.
 
-This example checks path construction only. Its generated prefix cannot enforce bucket permissions or prove generation preconditions.
+```sh
+npm install --save-exact @fjell/lib-gcs@5.0.2 @google-cloud/storage@9.1.0
+node lib-gcs.mjs
+```
 
-> At verification, this branch carried 4.4.39. Use the linked tag to reproduce @fjell/lib-gcs@5.0.1.
+```js
+import { PathBuilder } from "@fjell/lib-gcs";
 
-Google Cloud Storage persistence library for the Fjell framework.
+const paths = new PathBuilder({
+  bucketName: "example",
+  basePath: "data",
+  directoryPaths: ["entries", "accounts"],
+  useJsonExtension: true
+});
+const key = { kt: "entry", pk: 0, loc: [{ kt: "account", lk: "A" }] };
+console.log(paths.buildPath(key));
+```
 
-## Overview
+Expected output
 
-`@fjell/lib-gcs` is a Fjell persistence library that stores Items as JSON files in Google Cloud Storage buckets. It implements the full Fjell Operations interface with support for primary items, contained items, custom finders, actions, facets, and file attachments.
+```text
+data/account/A/entry/0.json
+```
 
-## ✨ Features
+## Store Items in Cloud Storage
 
-- ✅ **Full Operations Interface** - All CRUD operations, queries, finders, actions, and facets
-- ✅ **Primary & Contained Items** - Support for hierarchical data structures (1-5 levels deep)
-- ✅ **File Attachments** 🆕 - Store binary files (audio, video, images) alongside item metadata
-- ✅ **Type-Safe** - Full TypeScript support with comprehensive type inference
-- ✅ **Custom Business Logic** - Define finders, actions, and facets for domain-specific operations
-- ✅ **Hybrid Mode** - Use with lib-firestore for metadata + GCS for files
-- ✅ **Query Safety** - Built-in limits to prevent expensive operations on large datasets
-- ✅ **Key Sharding** - Support for massive datasets (billions of objects)
-- ✅ **Integration Ready** - Works seamlessly with the Fjell ecosystem
+Map each full key to a distinct object under an application-controlled prefix. Read a specific version when consistency matters. Use generation conditions for guarded writes when supported by the adapter.
 
-## 📦 Installation
+| API | Use |
+| --- | --- |
+| `createGCSLibrary` | Bind Item operations to the configured bucket. |
+| `createContainedGCSLibrary2` | Describe the hierarchy for records under a parent path. |
+| `PathBuilder` | Check the object name produced by a complete key without contacting a bucket. |
+
+Reading a set of objects does not provide a transaction across them. Check access rules, object generations and retry behavior against a disposable bucket.
+
+### Archive objects
+
+The [cold storage QuickStart](https://getfjell.com/example-adaptive.html) uses an isolated object store to show an archive copy, verification and a retry. Check lifecycle policy, generation preconditions and access separately on Google Cloud.
+
+## Application checks
+
+Check that two owners with the same local ID use different objects. Simulate a concurrent replacement and an interrupted upload. Read back the current generation before retrying.
+
+## Documentation
+
+[API reference](https://getfjell.com/lib-gcs.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-lib-gcs) · [Dependencies](https://getfjell.com/architecture.html?language=typescript#part-lib-gcs) · [Tests](https://getfjell.com/lib-gcs.html?language=typescript#reference-check)
+
+[Integration and tests](https://github.com/fjellgrunn/lib-gcs/blob/working/docs/README.md) · [More examples](https://getfjell.com/example-node.html#sample-lib-gcs) · [Agent guide](https://getfjell.com/agents.html#guide-lib-gcs)
+
+## Source branch
+
+The notes below refer to the earlier source line in this branch (`4.4.39`). For the npm API and installation command, use the version listed above.
+
+<details>
+<summary>Earlier API notes and migration details</summary>
+
+## Installation
 
 ```bash
 npm install @fjell/lib-gcs @google-cloud/storage
 ```
 
-## 🚀 Quick Start
+## Quick Start
 
 ```typescript
 import { createPrimaryGCSLibrary } from '@fjell/lib-gcs';
@@ -95,14 +126,14 @@ const allUsers = await userLib.operations.all();
 await userLib.operations.remove({ kt: 'user', pk: user.pk });
 ```
 
-## 📚 Documentation
+## Documentation
 
 - **[Getting Started Guide](./docs/GETTING_STARTED.md)** - Step-by-step tutorial
 - [Public exports on this branch](src/index.ts) and [operation definitions](src/Operations.ts)
 - **[Storage Structure](./docs/STORAGE_STRUCTURE.md)** - How data is organized in GCS
 - [Finders, actions and facets with mock storage](tests/integration/finders-actions-facets.test.ts)
 
-## 📖 Examples
+## Examples
 
 For a local check, start with the [nested and sharded key tests](tests/PathBuilder.test.ts). Review the [storage examples](examples/README.md) before running them. Use a disposable bucket and synthetic records for any writes.
 
@@ -110,9 +141,9 @@ For a local check, start with the [nested and sharded key tests](tests/PathBuild
 - **[02-contained-items.ts](./examples/02-contained-items.ts)** - Hierarchical data structures
 - **[05-file-attachments.ts](./examples/05-file-attachments.ts)** - Working with binary files
 
-## ⚠️ Important Limitations
+## Important Limitations
 
-**GCS is Object Storage, NOT a Database:**
+**Object storage constraints**
 - No server-side querying or filtering
 - Query operations (`all()`, `one()`, finders) download and filter in-memory
 - **NOT suitable for large datasets or complex queries**
@@ -130,7 +161,7 @@ For a local check, start with the [nested and sharded key tests](tests/PathBuild
 - Disable query operations (`querySafety.disableQueryOperations = true`)
 - Consider hybrid architecture with external indexing
 
-## 🎯 Key Concepts
+## Key Concepts
 
 ### Storage Structure
 
@@ -161,7 +192,7 @@ File Attachments:
   gs://my-bucket/recording/rec-123/_files/thumbnail/cover.jpg
 ```
 
-## 🔧 Configuration Options
+## Configuration Options
 
 ```typescript
 interface Options {
@@ -169,20 +200,20 @@ interface Options {
   basePath?: string;                    // Optional prefix for all paths
   mode?: 'full' | 'files-only';        // Full storage or files-only hybrid
   useJsonExtension?: boolean;           // Add .json to files (default: true)
-  
+
   keySharding?: {                       // For massive datasets
     enabled?: boolean;
     levels?: number;                    // Default: 2
     charsPerLevel?: number;             // Default: 1
   };
-  
+
   querySafety?: {                       // Prevent expensive operations
     maxScanFiles?: number;              // Default: 1000
     warnThreshold?: number;             // Default: 100
     disableQueryOperations?: boolean;   // Default: false
     downloadConcurrency?: number;       // Default: 10
   };
-  
+
   files?: {                             // File attachment config
     directory?: string;                 // Default: '_files'
     maxFileSize?: number;               // No limit by default
@@ -193,15 +224,15 @@ interface Options {
 }
 ```
 
-## 🤝 Contributing
+## Contributing
 
 This library is part of the Fjell project. See the main repository for contribution guidelines.
 
-## 📄 License
+## License
 
 Apache-2.0
 
-## 🔗 Related Libraries
+## Related Libraries
 
 - **[@fjell/core](https://github.com/fjellgrunn/core)** - Core types and interfaces
 - **[@fjell/lib](https://github.com/fjellgrunn/lib)** - Base library functionality
@@ -210,11 +241,11 @@ Apache-2.0
 - **[@fjell/providers](https://github.com/fjellgrunn/providers)** - Data providers with caching
 - **[@fjell/registry](https://github.com/fjellgrunn/registry)** - Service registry
 
-## 📊 Status
+## Status
 
-**Version:** 4.4.9-dev.0  
-**Status:** Development/Alpha  
-**Test Coverage:** 95.88%  
+**Version:** 4.4.9-dev.0
+**Status:** Development/Alpha
+**Test Coverage:** 95.88%
 **Tests:** 301 passing
 
 ## Limitations
@@ -234,3 +265,4 @@ Signed URLs have a maximum expiration of 7 days (604800 seconds) when using serv
 ### Resumable Uploads
 Resumable uploads for large files are not yet supported. This is tracked as a future enhancement. For large files, consider uploading directly to GCS and using the file reference management features of this library.
 
+</details>

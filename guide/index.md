@@ -1,24 +1,13 @@
-# @fjell/lib-gcs in a team roster
+# @fjell/lib-gcs · Store Items in Cloud Storage
 
-[@fjell/lib-gcs@5.0.1](https://www.npmjs.com/package/@fjell/lib-gcs/v/5.0.1) · [source v5.0.1](https://github.com/fjellgrunn/lib-gcs/tree/944dec82cc850611e876c815b45b6436fc70b356) · [field guide](https://getfjell.com/lib-gcs.html?language=typescript)
+Maps an Item key to a Google Cloud Storage object name. Set a bucket, path rules and access policy. Check the preconditions for create, replace and delete separately.
 
-**Branch differs.** At the time of this check `working` carried `4.4.39`. Run the example against the release below. Recheck exports and tests before changing this branch.
+[npm 5.0.2](https://www.npmjs.com/package/@fjell/lib-gcs/v/5.0.2) · [Release source](https://github.com/fjellgrunn/lib-gcs/tree/abe2a6e45702563bae306a15001a239bb91e9d29) · [Manifest](https://github.com/fjellgrunn/lib-gcs/blob/abe2a6e45702563bae306a15001a239bb91e9d29/package.json)
 
-## Where does a contained key land in object storage?
+This branch contains `4.4.39`. The example installs **5.0.2** in a new directory. Use the release source above when inspecting its implementation.
 
-The adapter computes the actual unsharded object name for a contained registration. Changing only the owning team produces a different object name.
+- [Install the package and run an example](usage.md)
+- [Public API and integration](integration.md)
+- [Test a change](playbooks.md)
 
-| Decision | Criterion |
-| --- | --- |
-| Choose this library | Keep one object per full route and protect an existing object against a duplicate create. |
-| Keep it simpler | Store an opaque asset directly with the native SDK if it has no Item identity or shared operation contract. |
-| Responsibility of the caller | A bucket policy owns access. Older naming layouts may require a deliberate import. A hierarchy in a name does not create relational constraints. |
-
-## Choose a starting point
-
-- [Run one program](usage.md) from a clean consumer. Expected result — cup/season/2026/team/harbor/registration/0.json
-- [Trace the interfaces](integration.md) to see what belongs in the surrounding application.
-- [Check the source and plan a failure case](playbooks.md) against the verified release.
-- [Read the field books](https://getfjell.com/books.html#route-create) · Is it safe to repeat a create?
-
-[Decision data](https://getfjell.com/agents/lib-gcs.json) · [All sixteen exercises](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/recipes.json)
+[API reference](https://getfjell.com/lib-gcs.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-lib-gcs) · [Dependencies](https://getfjell.com/architecture.html?language=typescript#part-lib-gcs) · [Tests](https://getfjell.com/lib-gcs.html?language=typescript#reference-check)

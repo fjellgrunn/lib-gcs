@@ -1,26 +1,39 @@
-# Connecting @fjell/lib-gcs
+# @fjell/lib-gcs · Integration
 
-**Branch differs.** At the time of this check `working` carried `4.4.39`. Run the example against the release below. Recheck exports and tests before changing this branch.
+[npm 5.0.2](https://www.npmjs.com/package/@fjell/lib-gcs/v/5.0.2) · [Release source](https://github.com/fjellgrunn/lib-gcs/tree/abe2a6e45702563bae306a15001a239bb91e9d29) · [Manifest](https://github.com/fjellgrunn/lib-gcs/blob/abe2a6e45702563bae306a15001a239bb91e9d29/package.json)
 
-## Where it fits
+This branch contains `4.4.39`. The example installs **5.0.2** in a new directory. Use the release source above when inspecting its implementation.
 
-Keep one object per full route and protect an existing object against a duplicate create. A bucket policy owns access. Older naming layouts may require a deliberate import. A hierarchy in a name does not create relational constraints.
+## Store Items in Cloud Storage
 
-The [example](usage.md) makes one point observable. The adapter computes the actual unsharded object name for a contained registration. Changing only the owning team produces a different object name. This example checks path construction only. Its generated prefix cannot enforce bucket permissions or prove generation preconditions.
+Map each full key to a distinct object under an application-controlled prefix. Read a specific version when consistency matters. Use generation conditions for guarded writes when supported by the adapter.
 
-## Two connections to consider
-
-| Neighbor | How the application uses it |
+| API | Use |
 | --- | --- |
-| [@fjell/lib-fs](https://getfjell.com/lib-fs.html?language=typescript) | Compare the object name with the file layout before copying anything. Verify string IDs and path separators independently. |
-| [@fjell/validation](https://getfjell.com/validation.html?language=typescript) | Validate the nearest parent and all owners before constructing the object name. |
+| `createGCSLibrary` | Bind Item operations to the configured bucket. |
+| `createContainedGCSLibrary2` | Describe the hierarchy for records under a parent path. |
+| `PathBuilder` | Check the object name produced by a complete key without contacting a bucket. |
 
-These are design choices. The actual direct Fjell relationships in the [release manifest](https://github.com/fjellgrunn/lib-gcs/blob/944dec82cc850611e876c815b45b6436fc70b356/package.json) are listed below.
+Reading a set of objects does not provide a transaction across them. Check access rules, object generations and retry behavior against a disposable bucket.
 
-[@fjell/core](https://getfjell.com/core.html?language=typescript), [@fjell/lib](https://getfjell.com/lib.html?language=typescript), [@fjell/logging](https://getfjell.com/logging.html?language=typescript), [@fjell/registry](https://getfjell.com/registry.html?language=typescript), [@fjell/types](https://getfjell.com/types.html?language=typescript).
+### Archive objects
 
-## Try the boundary in your application
+The [cold storage QuickStart](https://getfjell.com/example-adaptive.html) uses an isolated object store to show an archive copy, verification and a retry. Check lifecycle policy, generation preconditions and access separately on Google Cloud.
 
-In an isolated test bucket or emulator, repeat a create and check that the original generation still owns the key.
+## Direct dependencies
 
-Check an outcome and its side effects separately. Keep the authorization decision with the application. [Read the related chapters](https://getfjell.com/books.html#route-create) or [run the focused checks](playbooks.md).
+Declared Fjell dependencies in the [release manifest](https://github.com/fjellgrunn/lib-gcs/blob/abe2a6e45702563bae306a15001a239bb91e9d29/package.json).
+
+- [`@fjell/core`](https://getfjell.com/core.html?language=typescript) · `5.0.3`
+- [`@fjell/lib`](https://getfjell.com/lib.html?language=typescript) · `5.0.4`
+- [`@fjell/logging`](https://getfjell.com/logging.html?language=typescript) · `5.0.2`
+- [`@fjell/registry`](https://getfjell.com/registry.html?language=typescript) · `5.0.3`
+- [`@fjell/types`](https://getfjell.com/types.html?language=typescript) · `5.0.1`
+
+## Related APIs
+
+- [Validate a change before writing](https://getfjell.com/lib.html?language=typescript)
+- [File layout and writer coordination](https://getfjell.com/lib-fs.html?language=typescript)
+- [Document paths and write conditions](https://getfjell.com/lib-firestore.html?language=typescript)
+
+[Run the example](usage.md) · [Verify the result](playbooks.md)

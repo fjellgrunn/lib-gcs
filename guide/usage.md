@@ -1,89 +1,37 @@
-# Where does a contained key land in object storage?
+# @fjell/lib-gcs · Node.js example
 
-[@fjell/lib-gcs@5.0.1](https://www.npmjs.com/package/@fjell/lib-gcs/v/5.0.1) · [source v5.0.1](https://github.com/fjellgrunn/lib-gcs/tree/944dec82cc850611e876c815b45b6436fc70b356) · [field guide](https://getfjell.com/lib-gcs.html?language=typescript)
+[npm 5.0.2](https://www.npmjs.com/package/@fjell/lib-gcs/v/5.0.2) · [Release source](https://github.com/fjellgrunn/lib-gcs/tree/abe2a6e45702563bae306a15001a239bb91e9d29) · [Manifest](https://github.com/fjellgrunn/lib-gcs/blob/abe2a6e45702563bae306a15001a239bb91e9d29/package.json)
 
-The adapter computes the actual unsharded object name for a contained registration. Changing only the owning team produces a different object name.
+This branch contains `4.4.39`. The example installs **5.0.2** in a new directory. Use the release source above when inspecting its implementation.
 
-## Run with a checked lockfile
+## Compute an object path from a key
 
-Use Node.js 22.14+ or 24. In a fresh parent directory run the following. The lab's checkout contains all sixteen exercises. The standalone variant below installs just this example’s inputs.
+The object path includes the parent ID. This operation only computes a name. It requires no bucket connection. Check permissions, escaping and generation preconditions before a live write.
 
-~~~sh
-git clone --depth 1 --branch v0.1.0 https://github.com/fjellgrunn/example-node.git fjell-node-lab
-cd fjell-node-lab
-node scripts/run.mjs --describe lib-gcs
-npm ci
-npm test
-node scripts/run.mjs --json lib-gcs
-~~~
+Save [lib-gcs.mjs](https://github.com/fjellgrunn/lib-gcs/blob/working/docs/lib-gcs.mjs) in an empty directory. Run the following with Node.js 22.14+ or 24 and npm.
 
-Look for this observation in the JSON result.
+```sh
+npm install --save-exact @fjell/lib-gcs@5.0.2 @google-cloud/storage@9.1.0
+node lib-gcs.mjs
+```
 
-> cup/season/2026/team/harbor/registration/0.json
-
-This example checks path construction only. Its generated prefix cannot enforce bucket permissions or prove generation preconditions.
-
-## Run only this program
-
-Start in a new empty directory outside the lab. Save the following as `package.json`. Keep the resulting lockfile for a repeatable run. It pins transitive versions that can change on a new resolution.
-
-~~~json
-{
-  "name": "club-lib-gcs",
-  "private": true,
-  "type": "module",
-  "version": "0.0.0",
-  "dependencies": {
-    "@fjell/lib-gcs": "5.0.1",
-    "@fjell/types": "5.0.0",
-    "@google-cloud/storage": "9.1.0"
-  },
-  "devDependencies": {
-    "typescript": "5.9.3",
-    "@types/node": "22.20.8"
-  }
-}
-~~~
-
-Save [lib-gcs.mts](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/lib-gcs.mts) alongside the manifest. This listing matches its source at `a67a9797ed28`.
-
-~~~ts
-import assert from "node:assert/strict";
+```js
 import { PathBuilder } from "@fjell/lib-gcs";
-import type { ComKey } from "@fjell/types";
 
-const objects = new PathBuilder({
-  bucketName: "fixture",
-  basePath: "cup",
-  directoryPaths: ["registrations", "seasons", "teams"],
-  useJsonExtension: true,
+const paths = new PathBuilder({
+  bucketName: "example",
+  basePath: "data",
+  directoryPaths: ["entries", "accounts"],
+  useJsonExtension: true
 });
-function registration(team: string): ComKey<"registration", "season", "team"> {
-  return {
-    kt: "registration",
-    pk: 0,
-    loc: [
-      { kt: "season", lk: 2026 },
-      { kt: "team", lk: team },
-    ],
-  };
-}
-const path = objects.buildPath(registration("harbor"));
-assert.equal(path, "cup/season/2026/team/harbor/registration/0.json");
-assert.notEqual(objects.buildPath(registration("summit")), path);
-console.log(path);
-~~~
+const key = { kt: "entry", pk: 0, loc: [{ kt: "account", lk: "A" }] };
+console.log(paths.buildPath(key));
+```
 
-The two compiler invocations check Bundler resolution and produce a NodeNext build. Check the audit output, including any advisories below the failure threshold.
+Expected output
 
-~~~sh
-npm install --package-lock-only
-npm ci
-npm ls --all
-npm audit --audit-level=high
-node node_modules/typescript/bin/tsc lib-gcs.mts --strict --noUncheckedIndexedAccess --verbatimModuleSyntax --noEmitOnError --target ES2022 --types node --outDir build --noEmit --module ESNext --moduleResolution Bundler
-node node_modules/typescript/bin/tsc lib-gcs.mts --strict --noUncheckedIndexedAccess --verbatimModuleSyntax --noEmitOnError --target ES2022 --types node --outDir build --module NodeNext
-node build/lib-gcs.mjs
-~~~
+```text
+data/account/A/entry/0.json
+```
 
-Both variants used synthetic data. The stand-alone program prints the observation above. [Try a related failure case](playbooks.md) or [review the integration](integration.md).
+[API and application responsibilities](integration.md) · [Verification](playbooks.md)
