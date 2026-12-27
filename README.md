@@ -1,30 +1,20 @@
 # @fjell/lib-gcs
 
-Google Cloud Storage persistence library for the Fjell framework.
+**Release 5.1.0** · [Store Decisions in Google Cloud Storage](DECISIONS.md) with `@fjell/lib-gcs/decisions`.
 
-## Overview
+`@fjell/lib-gcs` stores Fjell items as JSON objects in a Google Cloud Storage bucket. The item key and its parent keys determine the object name. Reads by key retrieve one object. Queries that scan a prefix download and filter objects in the application.
 
-`@fjell/lib-gcs` is a Fjell persistence library that stores Items as JSON files in Google Cloud Storage buckets. It implements the full Fjell Operations interface with support for primary items, contained items, custom finders, actions, facets, and file attachments.
+Use the item API for primary and contained records, file attachments and custom finders. The optional Decisions entry manages a separate scope object with a generation precondition. A conditional scope write does not include unrelated objects in the bucket.
 
-## ✨ Features
+## Install the released item API
 
-- ✅ **Full Operations Interface** - All CRUD operations, queries, finders, actions, and facets
-- ✅ **Primary & Contained Items** - Support for hierarchical data structures (1-5 levels deep)
-- ✅ **File Attachments** 🆕 - Store binary files (audio, video, images) alongside item metadata
-- ✅ **Type-Safe** - Full TypeScript support with comprehensive type inference
-- ✅ **Custom Business Logic** - Define finders, actions, and facets for domain-specific operations
-- ✅ **Hybrid Mode** - Use with lib-firestore for metadata + GCS for files
-- ✅ **Query Safety** - Built-in limits to prevent expensive operations on large datasets
-- ✅ **Key Sharding** - Support for massive datasets (billions of objects)
-- ✅ **Integration Ready** - Works seamlessly with the Fjell ecosystem
-
-## 📦 Installation
+For Decisions, install the packages described in [DECISIONS.md](DECISIONS.md).
 
 ```bash
 npm install @fjell/lib-gcs @google-cloud/storage
 ```
 
-## 🚀 Quick Start
+## Quick Start
 
 ```typescript
 import { createPrimaryGCSLibrary } from '@fjell/lib-gcs';
@@ -75,44 +65,19 @@ const allUsers = await userLib.operations.all();
 await userLib.operations.remove({ kt: 'user', pk: user.pk });
 ```
 
-## 📚 Documentation
+## Guides and examples
 
-- **[Getting Started Guide](./docs/GETTING_STARTED.md)** - Step-by-step tutorial
-- **[API Reference](./docs/API.md)** - Complete API documentation
-- **[Storage Structure](./docs/STORAGE_STRUCTURE.md)** - How data is organized in GCS
-- **[Advanced Usage](./docs/ADVANCED.md)** - Finders, actions, facets, optimization
+* [Item integration](guide/integration.md) and [usage](guide/usage.md)
+* [API map and source references](agent/api.md)
+* [Decision scope writes and named archives](DECISIONS.md)
 
-## 📖 Examples
+In the source checkout, `docs/GETTING_STARTED.md` covers the item API, `docs/STORAGE_STRUCTURE.md` describes object paths and `examples/README.md` lists examples for primary items, contained items and file attachments.
 
-See the [examples/](./examples/) directory for complete, runnable examples:
+## Query limits
 
-- **[01-basic-primary-items.ts](./examples/01-basic-primary-items.ts)** - Basic CRUD operations
-- **[02-contained-items.ts](./examples/02-contained-items.ts)** - Hierarchical data structures
-- **[03-finders-and-actions.ts](./examples/03-finders-and-actions.ts)** - Custom business logic
-- **[04-nested-hierarchy.ts](./examples/04-nested-hierarchy.ts)** - Deep nesting (3+ levels)
-- **[05-file-attachments.ts](./examples/05-file-attachments.ts)** - Working with binary files
+Use known keys when available. Set explicit scan limits. For larger collections with indexed predicates, select a query engine or maintain an independent index. Sharding affects object paths and needs a migration plan for existing keys. It does not turn a bucket scan into an indexed lookup.
 
-## ⚠️ Important Limitations
-
-**GCS is Object Storage, NOT a Database:**
-- No server-side querying or filtering
-- Query operations (`all()`, `one()`, finders) download and filter in-memory
-- **NOT suitable for large datasets or complex queries**
-
-**Best Use Cases:**
-- ✅ Small to medium datasets (<1000 items per type)
-- ✅ File storage with key-based retrieval
-- ✅ Items with large file attachments (audio, video, documents)
-- ✅ Prototyping and development
-- ✅ Hybrid architectures (Firestore for metadata + GCS for files)
-
-**For Large Datasets:**
-- Use `@fjell/lib-firestore` for native query support
-- Enable key sharding for better performance
-- Disable query operations (`querySafety.disableQueryOperations = true`)
-- Consider hybrid architecture with external indexing
-
-## 🎯 Key Concepts
+## Key concepts
 
 ### Storage Structure
 
@@ -151,20 +116,20 @@ interface Options {
   basePath?: string;                    // Optional prefix for all paths
   mode?: 'full' | 'files-only';        // Full storage or files-only hybrid
   useJsonExtension?: boolean;           // Add .json to files (default: true)
-  
+
   keySharding?: {                       // For massive datasets
     enabled?: boolean;
     levels?: number;                    // Default: 2
     charsPerLevel?: number;             // Default: 1
   };
-  
+
   querySafety?: {                       // Prevent expensive operations
     maxScanFiles?: number;              // Default: 1000
     warnThreshold?: number;             // Default: 100
     disableQueryOperations?: boolean;   // Default: false
     downloadConcurrency?: number;       // Default: 10
   };
-  
+
   files?: {                             // File attachment config
     directory?: string;                 // Default: '_files'
     maxFileSize?: number;               // No limit by default
@@ -185,16 +150,16 @@ Apache-2.0
 
 ## 🔗 Related Libraries
 
-- **[@fjell/core](https://github.com/getfjell/core)** - Core types and interfaces
-- **[@fjell/lib](https://github.com/getfjell/lib)** - Base library functionality  
-- **[@fjell/lib-firestore](https://github.com/getfjell/lib-firestore)** - Firestore persistence
-- **[@fjell/lib-sequelize](https://github.com/getfjell/lib-sequelize)** - SQL persistence
-- **[@fjell/providers](https://github.com/getfjell/providers)** - Data providers with caching
-- **[@fjell/registry](https://github.com/getfjell/registry)** - Service registry
+- **[@fjell/core](https://github.com/fjellgrunn/core)** - Core types and interfaces
+- **[@fjell/lib](https://github.com/fjellgrunn/lib)** - Base library functionality
+- **[@fjell/lib-firestore](https://github.com/fjellgrunn/lib-firestore)** - Firestore persistence
+- **[@fjell/lib-sequelize](https://github.com/fjellgrunn/lib-sequelize)** - SQL persistence
+- **[@fjell/providers](https://github.com/fjellgrunn/providers)** - Data providers with caching
+- **[@fjell/registry](https://github.com/fjellgrunn/registry)** - Service registry
 
 ## 📊 Status
 
-**Version:** 4.4.9-dev.0  
-**Status:** Development/Alpha  
-**Test Coverage:** 95.88%  
+**Version:** 4.4.9-dev.0
+**Status:** Development/Alpha
+**Test Coverage:** 95.88%
 **Tests:** 301 passing

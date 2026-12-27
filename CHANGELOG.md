@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.1.0] - 2026-12-27
+
+### Added
+
+- Add `@fjell/lib-gcs/decisions` as an opt-in entry point. Commit a decision scope at its observed object generation and preserve named archive editions. Existing Item APIs remain unchanged.
+
 All notable changes to @fjell/lib-gcs will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),

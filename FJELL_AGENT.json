@@ -7,7 +7,7 @@
   "distribution": {
     "name": "@fjell/lib-gcs",
     "channel": "npm",
-    "version": "5.0.2",
+    "version": "5.1.0",
     "entry": "AGENTS.md"
   },
   "decision": {
@@ -17,7 +17,8 @@
   },
   "integration": {
     "surface": [
-      "PathBuilder"
+      "PathBuilder",
+      "GcsDecisionStore"
     ],
     "approach": "Build a path from the typed coordinate and compare it to a known legacy name. Check containment and generation conditions independently. A successful string comparison alone does not prove that a second write is blocked.",
     "discovery": "Look in the exact installed package directory selected by the consumer's lockfile. Multiple copies can coexist."
