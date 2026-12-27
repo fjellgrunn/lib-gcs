@@ -1,40 +1,49 @@
-# @fjell/lib-gcs playbook
+# @fjell/lib-gcs · Test an integration
 
-[@fjell/lib-gcs@5.0.1](https://www.npmjs.com/package/@fjell/lib-gcs/v/5.0.1) · [source v5.0.1](https://github.com/fjellgrunn/lib-gcs/tree/944dec82cc850611e876c815b45b6436fc70b356) · [field guide](https://getfjell.com/lib-gcs.html?language=typescript)
+[npm 5.0.2](https://www.npmjs.com/package/@fjell/lib-gcs/v/5.0.2) · [Release source](https://github.com/fjellgrunn/lib-gcs/tree/abe2a6e45702563bae306a15001a239bb91e9d29) · [Manifest](https://github.com/fjellgrunn/lib-gcs/blob/abe2a6e45702563bae306a15001a239bb91e9d29/package.json)
 
-**Branch differs.** At the time of this check `working` carried `4.4.39`. Run the example against the release below. Recheck exports and tests before changing this branch.
+This branch contains `4.4.39`. The example installs **5.0.2** in a new directory. Use the release source above when inspecting its implementation.
 
-## 1. Decide before adding a dependency
+## Verify the release
 
-Keep one object per full route and protect an existing object against a duplicate create. Store an opaque asset directly with the native SDK if it has no Item identity or shared operation contract.
+1. Use an empty directory and the [example program](https://github.com/fjellgrunn/lib-gcs/blob/working/docs/lib-gcs.mjs). Check the output against the example below.
+2. Inspect the dependency tree with `npm ls @fjell/lib-gcs` and confirm `5.0.2`. Match the installed version to the [release source](https://github.com/fjellgrunn/lib-gcs/tree/abe2a6e45702563bae306a15001a239bb91e9d29) before comparing behavior.
+3. Check that two owners with the same local ID use different objects. Simulate a concurrent replacement and an interrupted upload. Read back the current generation before retrying.
 
-Read the [decision record](https://getfjell.com/agents/lib-gcs.json) or run `node src/cli.mjs explain lib-gcs typescript` in [Navigator v0.2.0](https://github.com/fjellgrunn/navigator/tree/v0.2.0). The decision includes a proposed test. An adviser cannot certify the environment where your application will run.
+Reading a set of objects does not provide a transaction across them. Check access rules, object generations and retry behavior against a disposable bucket.
 
-## 2. Reproduce one behavior
+## Compute an object path from a key
 
-Follow [the consumer run](usage.md). Match the package version, source SHA-256 and observation from `node scripts/run.mjs --json lib-gcs` with the [pinned recipe](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/recipes.json). If the dependency tree differs, record it before changing any code.
+The object path includes the parent ID. This operation only computes a name. It requires no bucket connection. Check permissions, escaping and generation preconditions before a live write.
 
-This example checks path construction only. Its generated prefix cannot enforce bucket permissions or prove generation preconditions.
+Save [lib-gcs.mjs](https://github.com/fjellgrunn/lib-gcs/blob/working/docs/lib-gcs.mjs) in an empty directory. Run the following with Node.js 22.14+ or 24 and npm.
 
-## 3. Check the source
+```sh
+npm install --save-exact @fjell/lib-gcs@5.0.2 @google-cloud/storage@9.1.0
+node lib-gcs.mjs
+```
 
-Use Node.js 22.14+ or 24 in a fresh folder. The checked source revision is `944dec82cc850611e876c815b45b6436fc70b356`.
+```js
+import { PathBuilder } from "@fjell/lib-gcs";
 
-~~~sh
-git clone --depth 1 --branch v5.0.1 https://github.com/fjellgrunn/lib-gcs.git inspect-lib-gcs
-cd inspect-lib-gcs
-test "$(git rev-parse HEAD)" = "944dec82cc850611e876c815b45b6436fc70b356" || exit 1
-npm ci
-node node_modules/vitest/vitest.mjs run tests/duplicate-contract.test.ts tests/operations/identity-draft.test.ts
-~~~
+const paths = new PathBuilder({
+  bucketName: "example",
+  basePath: "data",
+  directoryPaths: ["entries", "accounts"],
+  useJsonExtension: true
+});
+const key = { kt: "entry", pk: 0, loc: [{ kt: "account", lk: "A" }] };
+console.log(paths.buildPath(key));
+```
 
-This focused run passed **20 tests** on each of Node.js 22.24 and 24.24. The consumer above runs against npm. The tests here exercise a source checkout.
+Expected output
 
-- [tests/duplicate-contract.test.ts](https://github.com/fjellgrunn/lib-gcs/blob/944dec82cc850611e876c815b45b6436fc70b356/tests/duplicate-contract.test.ts)
-- [tests/operations/identity-draft.test.ts](https://github.com/fjellgrunn/lib-gcs/blob/944dec82cc850611e876c815b45b6436fc70b356/tests/operations/identity-draft.test.ts)
+```text
+data/account/A/entry/0.json
+```
 
-## 4. Extend the exercise
+## Review a change
 
-Use an isolated bucket to verify existing names. Include numeric and string identifiers, sharding and a second team. Race two creates with different values and check that a denied write never changes the object.
+Check the consumer’s lockfile and the selected operation before editing. Reproduce the failing case in isolation. Keep a regression test for both success and failure. Compare the observable result and generated requests or stored values with the previous release before rollout.
 
-This is a proposed application check. Record the setup, inputs, observations and any remaining differences. State whether the backing service was real, emulated or absent.
+[API reference](https://getfjell.com/lib-gcs.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-lib-gcs) · [Dependencies](https://getfjell.com/architecture.html?language=typescript#part-lib-gcs) · [Tests](https://getfjell.com/lib-gcs.html?language=typescript#reference-check)
